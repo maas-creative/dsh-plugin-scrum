@@ -78,7 +78,7 @@ export function resolveDefaultModel({settings,config,env=process.env,parentAgent
  const base=explicit||settingsRoute||configRoute||envRoute||agentRoute||defaultModel;
  const resolvedProvider=provider||explicit?.provider||base.provider||settingsRoute?.provider||configRoute?.provider||envRoute?.provider||agentRoute?.provider||defaultModel.provider;
  const resolvedModel=explicit?.model||base.model||settingsRoute?.model||configRoute?.model||envRoute?.model||agentRoute?.model||defaultModel.model;
- const resolvedEffort=reasoningEffort??explicit?.reasoningEffort??base.reasoningEffort??(resolvedModel===defaultModel.model&&resolvedProvider===defaultModel.provider?defaultModel.reasoningEffort:(env?.SCRUM_DEFAULT_REASONING_EFFORT||(isLocalGpuProvider(resolvedProvider)?'off':defaultModel.reasoningEffort)));
+ const resolvedEffort=reasoningEffort??explicit?.reasoningEffort??base.reasoningEffort??(resolvedModel===defaultModel.model&&resolvedProvider===defaultModel.provider?defaultModel.reasoningEffort:(env?.SCRUM_DEFAULT_REASONING_EFFORT||(isLocalGpuProvider(resolvedProvider)||isAutomaticLocalGpuProvider(resolvedProvider,resolvedModel)?'off':defaultModel.reasoningEffort)));
  return {provider:resolvedProvider,model:resolvedModel,reasoningEffort:resolvedEffort};
 }
 export function isCustomModelAllowed({candidate,settings,catalog,config,env=process.env,parentAgent}={}){
@@ -95,6 +95,8 @@ export function isCustomModelAllowed({candidate,settings,catalog,config,env=proc
  const resolved=resolveDefaultModel({settings,config,env,parentAgent});
  if(match(resolved))return true;
  if(match(routeFromAgent(parentAgent)))return true;
+ const parent=routeFromAgent(parentAgent);
+ if(parent?.provider&&(!parsed.provider||parsed.provider===parent.provider)&&isAutomaticLocalGpuProvider(parent.provider,parent.model)&&isAutomaticLocalGpuProvider(parent.provider,parsed.model))return true;
  for(const key of ['muse','qwen','edama','flash'])if(match(localPresetRoute(key,env)))return true;
  if(settings&&typeof settings==='object'){
   for(const entry of [settings.default,settings.main,...Object.values(settings.roles||{}),...Object.values(settings.categories||{}),...Object.values(settings.tasks||{}),...(settings.fallbacks?.default||[]),...(settings.fallbacks?.main||[]),...Object.values(settings.fallbacks?.roles||{}).flat(),...Object.values(settings.fallbacks?.categories||{}).flat(),...Object.values(settings.fallbacks?.tasks||{}).flat()]){
@@ -114,7 +116,7 @@ export function selectModel(settings={},role='executor',taskId,category,options=
  const configured=settings.tasks?.[taskId]||(role==='main'?settings.main:settings.roles?.[role])||settings.categories?.[category]||settings.default;
  const env=options.env??process.env;
  if(configured)return configured;
- if(env.SCRUM_LOCAL_GPU_ROUTES||env.SCRUM_ROLE_MODELS)return resolveWorkerRoute({role,taskId,category,env});
+ if(options.parentAgent||env.SCRUM_LOCAL_GPU_ROUTES||env.SCRUM_ROLE_MODELS)return resolveWorkerRoute({role,taskId,category,env,parentAgent:options.parentAgent});
  return resolveEnvDefaultModel(env)||defaultModel;
 }
 export function fallbackModels(settings={},role,taskId,category,{env=process.env}={}){
@@ -157,13 +159,39 @@ function localPresetRoute(key,env) {
  return {...route,reasoningEffort:route.reasoningEffort??'off'};
 }
 
+const automaticCatalogs=new Set();
+export const isAutomaticLocalGpuProvider=(provider,model)=>[...automaticCatalogs].some(read=>read(provider).some(entry=>!model||entry.id===model));
+export function isRuntimeLocalGpuAgent(agent) {
+ const route=routeFromAgent(agent);
+ return Boolean(route?.model&&isAutomaticLocalGpuProvider(route.provider,route.model));
+}
+export function registerAutomaticWorkerCatalog(read) {
+ automaticCatalogs.add(read);
+ return ()=>automaticCatalogs.delete(read);
+}
+function automaticWorkerRoute(inherited,role) {
+ if(!inherited?.provider||!inherited.model)return null;
+ for(const read of automaticCatalogs){
+  const models=read(inherited.provider);
+  if(!models.some(model=>model.id===inherited.model))continue;
+  const preset=localGpuPresetForRole(role);
+  const names={muse:/muse|glimmer/i,qwen:/qwen/i,edama:/edama/i,flash:/flash|reason/i};
+  const sorted=[...models].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  const candidates=preset==='muse'?sorted.filter(model=>model.input?.includes('image')||names.muse.test(model.id)):sorted;
+  const index={qwen:0,muse:0,edama:1,flash:2}[preset];
+  const picked=role==='main'?null:candidates.find(model=>names[preset].test(model.id))??candidates[index%candidates.length];
+  return picked&&picked.id!==inherited.model?{provider:inherited.provider,model:picked.id,reasoningEffort:'off'}:{...inherited,reasoningEffort:inherited.reasoningEffort??'off'};
+ }
+ return null;
+}
+
 export function resolveWorkerRoute({parentAgent,role,category,taskId,settings,model,provider,reasoningEffort,env=process.env}={}) {
  const inherited=routeFromAgent(parentAgent);
  const configured=settings?.tasks?.[taskId]||(role==='main'?settings?.main:settings?.roles?.[role])||settings?.categories?.[category]||settings?.default;
  const roles=env.SCRUM_ROLE_MODELS?JSON.parse(env.SCRUM_ROLE_MODELS):null;
  const preset=localPresetRoute(localGpuPresetForRole(role),env);
  const roleRoute=parseModelSpec(roles?.[role],preset?.provider||resolveEnvDefaultModel(env)?.provider||inherited?.provider);
- const selected=configured||roleRoute||preset;
+ const selected=configured||roleRoute||preset||(!resolveEnvDefaultModel(env)&&automaticWorkerRoute(inherited,role));
  return resolveDefaultModel({parentAgent,role,taskId,category,settings:selected?{default:selected}:undefined,model,provider,reasoningEffort,env});
 }
 

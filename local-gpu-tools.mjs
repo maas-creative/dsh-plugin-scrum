@@ -4,7 +4,7 @@ import {resolveRole} from './roles.mjs';
 const common='read glob grep pwd ls skill todo_write todowrite ask_user_question enter_plan_mode exit_plan_mode goal scrum_status scrum_report session_search memory_search'.split(' ');
 const coding='bash write edit apply_patch hashline_read hashline_edit lsp_diagnostics look_at'.split(' ');
 const research='web_search web_fetch fetch_content get_search_content project_search look_at'.split(' ');
-const delegation='subagent subagent_fork send_message interrupt_agent list_agents task task_create task_get task_list task_update background_output background_cancel workpool call_omo_agent native_workflow scrum_review scrum_verify_goal team_create team_list team_get team_send team_messages team_shutdown team_delete'.split(' ');
+const delegation='subagent subagent_fork send_message interrupt_agent list_agents wait_agent task task_create task_get task_list task_update background_output background_cancel workpool call_omo_agent native_workflow scrum_review scrum_verify_goal team_create team_list team_get team_send team_messages team_shutdown team_delete'.split(' ');
 const visual=new Set(['designer','front-end-engineer','multimodal-looker']);
 const readers=new Set(['researcher','librarian','explore','reviewer','architect','validator','plan-reviewer','plan-consultant']);
 
@@ -20,8 +20,8 @@ export function keepLocalGpuTools(agent,names) {
  else selectedTools.delete(agent);
 }
 
-export function registerLocalGpuToolCatalog(ctx,{providers,toolCatalog={}}) {
- if(toolCatalog===false||!providers||!Object.keys(providers).length)return;
+export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Object.hasOwn(providers||{},provider??''),toolCatalog={}}) {
+ if(toolCatalog===false)return;
  const active=new WeakMap(),expanded=new WeakSet();
  const extra=toolCatalog.extraTools??[];
  if(!Array.isArray(extra)||extra.some(name=>typeof name!=='string'||!name))throw Error('Local extraTools must contain tool names');
@@ -30,19 +30,19 @@ export function registerLocalGpuToolCatalog(ctx,{providers,toolCatalog={}}) {
   active.delete(agent);
   dispose?.();
  };
- const refresh=(agent,status,provider)=>{
+ const refresh=(agent,status,route)=>{
   release(agent);
-  if(status!=='running'||expanded.has(agent)||!Object.hasOwn(providers,provider??''))return;
+  if(status!=='running'||expanded.has(agent)||!isLocal(route?.provider,route?.model))return;
   const selected=localToolNames(agentRole(agent),[...extra,...(selectedTools.get(agent)||[])]);
   // Scope-native masks intersect with existing permissions and preserve scoped tools.
   const allow=ctx.tools.schemas().map(tool=>tool.name).filter(name=>name!=='run_code'&&selected.has(name));
   active.set(agent,agent.ctx.tools.restrict({allow}));
  };
- ctx.on('agent/status',({agent,status})=>refresh(agent,status,agent.model?.current?.()?.provider));
+ ctx.on('agent/status',({agent,status})=>refresh(agent,status,agent.model?.current?.()));
  ctx.on('session/event',(session,event)=>{
   if(event.type!=='model/selection')return;
   const agent=ctx.agents?.get(session.id);
-  if(agent?.session===session&&agent.status==='running')refresh(agent,'running',event.data.provider);
+  if(agent?.session===session&&agent.status==='running')refresh(agent,'running',event.data);
  });
  ctx.on('agent/disposed',({agent})=>release(agent));
  ctx.commands?.register({

@@ -1,4 +1,4 @@
-import {isLocalGpuProvider,routeFromAgent} from './models.mjs';
+import {isRuntimeLocalGpuAgent} from './models.mjs';
 import {loadScrumConfiguration,configurationAllows} from './configuration.mjs';
 import {sourceHookEnabled} from './source-hook-policy.mjs';
 import {createUserMessage} from '@deepseek-ai/dsh-llm';
@@ -21,7 +21,7 @@ export function registerUltrawork(ctx,remote,{readConfiguration}={}){
   return source+'\nScrum policy: preserve the configured model and reasoning effort. A bare mode directive creates no goal or task. A leading hdt or /hdt work request activates parent-owned continuation without project registration. Use task_create with body, output and completionCriteria, task to delegate, background_output to inspect evidence, and scrum_review to verify. Never require scrum_project or Dashboard IDs. Close owned Teams and monitors before completion. Explicit work authorization and tool availability govern execution.';
  };
  const settings={name:'scrum:hardtackle',order:140,interpolate:false};
- const local=agent=>isLocalGpuProvider(routeFromAgent(agent)?.provider);
+ const local=agent=>isRuntimeLocalGpuAgent(agent);
  ctx.systemPrompt.section({...settings,text:input=>local(input.agent)?'':text(input)});
  ctx.systemPrompt.context?.({...settings,text:input=>local(input.agent)?text(input):''});
  for(const [name,method,directive] of [['stop-continuation','stop-continuation','/stop-continuation'],['resume-continuation','resume','hdt']])ctx.commands.register({name,description:name==='stop-continuation'?'Stop this parent and its queued workers; preserve artifacts':'Explicitly resume this parent continuation',handler:async({agent})=>{

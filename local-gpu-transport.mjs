@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {getSupportedThinkingLevels} from '@earendil-works/pi-ai';
 import {lazyStream} from '@earendil-works/pi-ai/api/lazy';
 
 function waitForChange(changes, signal) {
@@ -36,19 +37,45 @@ async function asCompletionStream(response) {
  return new Response(data,{status:response.status,headers});
 }
 
-export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000, warmMs=30000}={}) {
+async function unsupportedCacheFields(response) {
+ const reader=response.clone().body?.getReader();
+ if(!reader)return false;
+ let details='',bytes=0;
+ const decoder=new TextDecoder();
+ try{
+  while(bytes<16384){
+   const {done,value}=await reader.read();
+   if(done){
+    details+=decoder.decode();
+    return /unknown|unsupported|unexpected|extra (?:field|input)|unrecogni[sz]ed|not (?:permitted|allowed)/i.test(details)&&
+     /cache_prompt|prompt_cache_key|id_slot|x-scrum|x-session-affinity/i.test(details);
+   }
+   bytes+=value.byteLength;
+   details+=decoder.decode(value.subarray(0,16384),{stream:true});
+  }
+  return false;
+ }finally{
+  void reader.cancel().catch(()=>{});
+ }
+}
+
+export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000, warmMs=30000,titleReasoning=true,allowAnonymous=false}={}) {
  if(!Number.isSafeInteger(concurrency)||concurrency<1||!Number.isSafeInteger(slots)||slots<0||
     !Number.isSafeInteger(timeoutMs)||timeoutMs<1||!Number.isSafeInteger(warmMs)||warmMs<1)
   throw new Error('Invalid Scrum local GPU capacity or timeout');
  const warm = new Map(), warming = new Set(), occupied = new Set(), slotPrefixes = new Map(), changes = new Set();
  const stats = {requests:0, warmups:0, waited:0, failed:0, active:0, peak:0, firstTokenMs:0, firstTokenCount:0, cachedTokens:0, promptTokens:0};
+ let extensionsSupported=true;
  const notify = () => { for(const wake of changes) wake(); };
  function stream(method, model, context, options={}) {
   return lazyStream(model, async () => {
    const timeout = AbortSignal.timeout(timeoutMs);
    const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
    const started = performance.now();
-   const titleCall=new Headers(options.headers).get('x-scrum-internal-purpose')==='session-title';
+   const incoming=new Headers(options.headers);
+   const titleCall=incoming.get('x-scrum-internal-purpose')==='session-title';
+   const anonymous=allowAnonymous&&!options.apiKey&&!incoming.has('authorization')&&!incoming.has('cf-aig-authorization');
+   const placeholder='scrum-anonymous-local';
    let key, slot, leader=false, admitted=false, first=false, done=false;
    const releaseWarmup = success => {
     if(!leader) return;
@@ -62,6 +89,8 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
    };
    const inner = api[method](model, context, {
     ...options, signal,
+    ...(anonymous?{apiKey:placeholder}:{}),
+    ...(titleCall&&titleReasoning&&getSupportedThinkingLevels(model).includes('low')?{reasoning:'low'}:{}),
     maxTokens:Math.min(options.maxTokens??model.maxTokens,model.maxTokens),
     onPayload:async (original, selected) => {
      const payload = await options.onPayload?.(original, selected) ?? original;
@@ -77,7 +106,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      key = createHash('sha256').update(JSON.stringify([
       auxiliary, model.provider, model.baseUrl, payload.model, prefix, payload.tools, payload.tool_choice
      ])).digest('hex');
-     slot=slots>=2?(auxiliary?slots-1:Number.parseInt(key.slice(0,8),16)%(slots-1)):slots===1?0:undefined;
+     slot=slots>2&&!auxiliary?Number.parseInt(key.slice(0,8),16)%slots:slots===1?0:undefined;
      const blocked = () => warming.has(key)||stats.active>=concurrency||occupied.has(slot);
      if(blocked()) stats.waited++;
      while(blocked()) await waitForChange(changes,signal);
@@ -87,7 +116,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
       if(previous&&previous!==key)warm.delete(previous);
       slotPrefixes.set(slot,key);
      }
-     const cachePrompt=!auxiliary||slots>=2;
+     const cachePrompt=!auxiliary;
      if(cachePrompt&&!(warm.get(key)>performance.now())) {
       leader=true;
       warming.add(key);
@@ -98,18 +127,30 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      stats.requests++;
      stats.active++;
      stats.peak=Math.max(stats.peak,stats.active);
-     return {...payload, cache_prompt:cachePrompt, prompt_cache_key:key, ...(slot===undefined?{}:{id_slot:slot})};
+     return extensionsSupported?{...payload,cache_prompt:cachePrompt,prompt_cache_key:key,...(slot===undefined?{}:{id_slot:slot})}:payload;
     },
-    fetch:(input, init) => {
+    fetch:async (input, init) => {
      const headers = new Headers(init?.headers ?? input?.headers);
      headers.delete('x-scrum-internal-purpose');
-     if(key) {
+     if(anonymous&&headers.get('authorization')==='Bearer '+placeholder)headers.delete('authorization');
+     if(key&&extensionsSupported) {
       headers.set('x-session-affinity',key);
       headers.set('x-scrum-prefix',key);
       if(options.sessionId)headers.set('x-scrum-session',createHash('sha256').update(String(options.sessionId)).digest('hex'));
       if(slot!==undefined) headers.set('x-scrum-slot',String(slot));
      }
-     return (options.fetch ?? globalThis.fetch)(input,{...init,headers,redirect:'error'}).then(asCompletionStream);
+     const send=options.fetch??globalThis.fetch;
+     const outgoing={...init,headers,redirect:'error'};
+     const response=await send(input,outgoing);
+     if(extensionsSupported&&[400,422].includes(response.status)&&typeof init?.body==='string'&&await unsupportedCacheFields(response)){
+      const body=JSON.parse(init.body);
+      for(const field of ['cache_prompt','prompt_cache_key','id_slot'])delete body[field];
+      for(const field of ['x-session-affinity','x-scrum-prefix','x-scrum-session','x-scrum-slot'])headers.delete(field);
+      extensionsSupported=false;
+      await response.body?.cancel().catch(()=>{});
+      return asCompletionStream(await send(input,{...outgoing,body:JSON.stringify(body)}));
+     }
+     return asCompletionStream(response);
     },
    });
    return {

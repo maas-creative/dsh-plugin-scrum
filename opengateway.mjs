@@ -1,3 +1,5 @@
+import {registerAutomaticWorkerCatalog} from './models.mjs';
+import {localOpenAiEndpoint} from './local-endpoint.mjs';
 import {isIP} from 'node:net';
 import {localGpuPreset} from './roles.mjs';
 import {readFileSync} from 'node:fs';import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {join} from 'node:path';import {PiAiAdapter} from '@deepseek-ai/dsh-llm-pi-ai';import {LlmError,resolveRetryPolicy} from '@deepseek-ai/dsh-llm';import {createProvider,InMemoryCredentialStore,defaultProviderAuthContext} from '@earendil-works/pi-ai';import {openAICompletionsApi} from '@earendil-works/pi-ai/api/openai-completions.lazy';
@@ -68,11 +70,11 @@ function localReasoning({reasoning,reasoningEfforts,thinkingLevelMap}) {
  return {reasoning:true,thinkingLevelMap:{...offOnly,...declared}};
 }
 
-export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}={}) {
+export async function registerLocalGpuGateway(ctx,{providers={},env=process.env,isolatedStandard=false}={}) {
  const {createLocalGpuApi}=await import('./local-gpu-transport.mjs');
  const profiles=new Map(), transports=new Map(), keys=new Map(), endpoints=new Set();
  for(const [provider,config] of Object.entries(providers)) {
-  if(!/^local-[a-z0-9][a-z0-9-]*$/.test(provider)) throw Error('Local GPU provider IDs must start with local-');
+  if(!(isolatedStandard&&localOpenAiEndpoint(config.baseURL))&&!/^local-[a-z0-9][a-z0-9-]*$/.test(provider)) throw Error('Local GPU provider IDs must start with local-');
   const endpoint=new URL(config.baseURL);
   if(!['http:','https:'].includes(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!localHostname(endpoint.hostname))
    throw Error('Invalid local GPU base URL');
@@ -89,9 +91,9 @@ export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}
    if(preset&&!entry)throw Error('Unknown Scrum local GPU preset');
    return {id,name:name||entry?.name||id,api:'openai-completions',provider,baseUrl:baseURL,compat:{supportsReasoningEffort:Boolean(reasoning===true||thinkingLevelMap||reasoningEfforts),supportsDeveloperRole:false,supportsUsageInStreaming:true,...config.compat,...compat},...localReasoning({reasoning,reasoningEfforts,thinkingLevelMap}),input:input||entry?.input||['text'],contextWindow,maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}};
   });
-  const api=createLocalGpuApi(openAICompletionsApi(),config);
+  const api=createLocalGpuApi(openAICompletionsApi(),{...config,allowAnonymous:isolatedStandard});
   const piProvider=createProvider({id:provider,name:provider,baseUrl:baseURL,auth:{apiKey:{name:provider,resolve:async({credential})=>({auth:credential?.key?{apiKey:credential.key}:{},source:provider})}},models,api});
-  profiles.set(provider,{provider,displayName:provider,baseURL,piProvider,reasoning:'off',streamIdleTimeoutMs:config.timeoutMs??120000,maxRequestImageBytes:20*1024*1024,requestImagePixelBudget:2048*2048,requestImageMaxBytes:1024*1024,retryPolicy:resolveRetryPolicy(),modelErrors:new Map(),configuredMaxTokens:new Map(models.map(model=>[model.id,model.maxTokens])),peak:new Map()});
+  profiles.set(provider,{provider,displayName:provider,baseURL,piProvider,headers:config.headers,reasoning:'off',streamIdleTimeoutMs:config.timeoutMs??120000,maxRequestImageBytes:20*1024*1024,requestImagePixelBudget:2048*2048,requestImageMaxBytes:1024*1024,retryPolicy:resolveRetryPolicy(),modelErrors:new Map(),configuredMaxTokens:new Map(models.map(model=>[model.id,model.maxTokens])),peak:new Map()});
   transports.set(provider,api);
   keys.set(provider,config.apiKeyEnv);
  }
@@ -105,14 +107,15 @@ export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}
   resolveApiKey:async provider=>{
    const variable=keys.get(provider);
    if(variable&&!env[variable]) throw new LlmError('Local GPU credential unavailable','MISSING_CREDENTIAL');
-   return variable?env[variable]:'scrum-local';
+   return variable?env[variable]:isolatedStandard?undefined:'scrum-local';
   },
   auth:{credentials:new InMemoryCredentialStore(),authContext:defaultProviderAuthContext()},
   resolveAttachments:()=>ctx.get?.('attachments'),
  });
  const unregister=ctx.llm.registerAdapter([...profiles.keys()],adapter);
  localProvidersByAdapter.set(ctx.llm,structuredClone(providers));
- ctx.effect?.(()=>()=>{unregister();localProvidersByAdapter.delete(ctx.llm);});
+ const removeCatalog=registerAutomaticWorkerCatalog(provider=>profiles.has(provider)?adapter.current().models.getModels(provider):[]);
+ ctx.effect?.(()=>()=>{removeCatalog();unregister();localProvidersByAdapter.delete(ctx.llm);});
  const metrics=()=>Object.fromEntries(Array.from(transports,([id,transport])=>[id,transport.metrics()]));
  ctx.commands?.register({name:'scrum-local-gpu-metrics',description:'Show aggregate local GPU request and cache counters',handler:()=>({kind:'success',text:JSON.stringify(metrics())})});
  return {registered:true,adapter,metrics};

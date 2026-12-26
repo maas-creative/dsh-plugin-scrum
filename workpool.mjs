@@ -18,10 +18,10 @@ export function createWorkpoolRuntime(runtime,{deliver,waitForIdle}={}){
  const recovery=recoverWorkpoolWorkers({...runtime,threads:threads()},pools,tasks);
  const save=record=>store.set('scrumPoolWorker:'+record.task_id,record);
  const resolve=(caller,agent)=>{
-  const settings=store.setting('workerModels',{});
-  const base=resolveWorkerRoute({settings,role:agent.subagent_type,category:agent.category});
-  if(agent.model&&agent.model!==base.model&&agent.model!==base.provider+'/'+base.model&&!isCustomModelAllowed({candidate:agent.model,settings}))throw Error('Model override is outside configured worker routes (legacy default: GPT 6.1 Sol)');
-  const selected=resolveWorkerRoute({settings,role:agent.subagent_type,category:agent.category,model:agent.model});
+  const settings=store.setting('workerModels',{}),parentAgent=runtime.localParentAgent?.(caller.sessionId);
+  const base=resolveWorkerRoute({settings,parentAgent,role:agent.subagent_type,category:agent.category});
+  if(agent.model&&agent.model!==base.model&&agent.model!==base.provider+'/'+base.model&&!isCustomModelAllowed({candidate:agent.model,settings,parentAgent}))throw Error('Model override is outside configured worker routes (legacy default: GPT 6.1 Sol)');
+  const selected=resolveWorkerRoute({settings,parentAgent,role:agent.subagent_type,category:agent.category,model:agent.model});
   return {plan:{model:selected.model,agentType:agent.subagent_type,category:agent.category,resolved_model:{provider:selected.provider,model_id:selected.model,display:selected.model,source:agent.model?'explicit':'default',reasoning_effort:selected.reasoningEffort}},start:{prompt:agent.prompt,model:selected,parent_session_id:caller.sessionId,root_session_id:caller.rootSessionId,depth:caller.depth+1,cwd:caller.cwd,execution_mode:'in-process',...(agent.subagent_type?{subagent_type:agent.subagent_type}:{category:agent.category})}};
  };
  const capacity=raw=>Number.isSafeInteger(raw)&&raw>0?raw:2;

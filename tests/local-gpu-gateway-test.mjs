@@ -13,6 +13,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
   for await(const data of req)raw+=data;
   const payload=JSON.parse(raw), task=payload.messages.at(-1).content;
   seen.push({payload,headers:req.headers,task});
+  if(task==='strict'&&payload.cache_prompt!==undefined){res.writeHead(400);res.end('unsupported field cache_prompt');return;}
   if(task==='json'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'json',model:payload.model,choices:[{index:0,message:{role:'assistant',content:'plain completion'},finish_reason:'stop'}]}));return;}
   if(task==='fail'){await delay(40);res.writeHead(400);res.end('fixture rejection');return;}
   active++;
@@ -134,13 +135,13 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const main=request('isolated',undefined,undefined,pair);
  const auxiliary=request('isolated',undefined,undefined,title);
  await Promise.all([main,auxiliary]);
- const [primary,helper]=seen.slice(offset).sort((a,b)=>a.payload.id_slot-b.payload.id_slot);
+ const [primary,helper]=seen.slice(offset).sort((a,b)=>Number(b.payload.cache_prompt)-Number(a.payload.cache_prompt));
  // Identical prompt and model would have had the same previous hash/slot.
  assert.deepEqual(primary.payload.messages,helper.payload.messages);
- assert.deepEqual([primary.payload.id_slot,helper.payload.id_slot],[0,1]);
+ assert.deepEqual([primary.payload.id_slot,helper.payload.id_slot],[undefined,undefined]);
  assert.notEqual(primary.payload.prompt_cache_key,helper.payload.prompt_cache_key);
  assert.equal(helper.headers['x-scrum-internal-purpose'],undefined);
- assert.equal(helper.payload.cache_prompt,true);
+ assert.equal(helper.payload.cache_prompt,false);
  assert.equal(metrics()['local-pair'].peak,2);
  await request('unassigned title',undefined,undefined,{purpose:'session-title'});
  assert.equal(seen.at(-1).payload.id_slot,undefined);
@@ -148,14 +149,16 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  await request('one-slot title','architect',undefined,{purpose:'session-title'});
  assert.equal(seen.at(-1).payload.id_slot,0);
  assert.equal(seen.at(-1).payload.cache_prompt,false);
- const owner=new AbortController(),waiter=new AbortController();
- const primaryStopped=assert.rejects(request('stall',undefined,owner.signal,pair));
+ const owner=new AbortController(),waiter=new AbortController(),coldPair={...pair,system:'Cold parent prefix'};
+ const primaryStopped=assert.rejects(request('stall',undefined,owner.signal,coldPair));
  for(let i=0;i<50&&seen.at(-1).task!=='stall';i++)await delay(2);
  assert.equal(seen.at(-1).task,'stall');
- const queued=assert.rejects(request('queued',undefined,waiter.signal,pair));
+ const queued=assert.rejects(request('queued',undefined,waiter.signal,coldPair));
+ await delay(5);
  waiter.abort();
  await queued;
  assert.equal(seen.some(row=>row.task==='queued'),false);
+ assert.match(await request('child while parent active',undefined,undefined,{...pair,system:'Different child prefix'}),/reply child while parent active/);
  assert.match(await request('title while main active',undefined,undefined,title),/reply title while main active/);
  owner.abort();
  await primaryStopped;
@@ -163,6 +166,8 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  await assert.rejects(request('fail',undefined,undefined,pair));
  assert.match(await request('main after HTTP failure',undefined,undefined,pair),/reply main after HTTP failure/);
  await request('wire reasoning override',undefined,undefined,{model:'local-pair/mapped-thinking',reasoningEffort:'low'});
+ assert.equal(seen.at(-1).payload.reasoning_effort,'wire-low');
+ await request('title uses low',undefined,undefined,{model:'local-pair/mapped-thinking',purpose:'session-title'});
  assert.equal(seen.at(-1).payload.reasoning_effort,'wire-low');
  await request('explicitly disabled',undefined,undefined,{model:'local-pair/no-thinking'});
  assert.equal(seen.at(-1).payload.reasoning_effort,undefined);
@@ -174,9 +179,15 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
 
  const triple={model:'local-triple/executor-model'};
  await request('triple main',undefined,undefined,triple);
- assert.ok([0,1].includes(seen.at(-1).payload.id_slot));
+ assert.ok([0,1,2].includes(seen.at(-1).payload.id_slot));
  await request('triple helper',undefined,undefined,{...triple,purpose:'session-title'});
- assert.equal(seen.at(-1).payload.id_slot,2);
+ assert.equal(seen.at(-1).payload.id_slot,undefined);
+ await request('strict',undefined,undefined,pair);
+ assert.equal(seen.at(-2).payload.cache_prompt,true);
+ assert.equal(seen.at(-1).payload.cache_prompt,undefined);
+ assert.equal(seen.at(-1).headers['x-scrum-prefix'],undefined);
+ await request('still strict',undefined,undefined,pair);
+ assert.equal(seen.at(-1).payload.cache_prompt,undefined);
  // Compare the same four concurrent prompts on the ordinary ungated carrier.
  peak=0;
  const before=seen.length;
