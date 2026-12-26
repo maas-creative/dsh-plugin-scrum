@@ -66,7 +66,10 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      const payload = await options.onPayload?.(original, selected) ?? original;
      const prefix = [];
      for(const message of payload.messages ?? []) {
-      if(!['system','developer'].includes(message.role)) break;
+      if(!['system','developer'].includes(message.role)) {
+       if(!prefix.length&&!payload.tools?.length)prefix.push(message);
+       break;
+      }
       prefix.push(message);
      }
      key = createHash('sha256').update(JSON.stringify([
@@ -126,7 +129,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      } finally {
       if(!done) stats.failed++;
       releaseWarmup(false);
-     if(!done&&key)warm.delete(key);
+      if(!done&&key)warm.delete(key);
       if(admitted) {
        stats.active--;
        if(slot!==undefined) occupied.delete(slot);

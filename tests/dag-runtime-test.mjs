@@ -24,8 +24,9 @@ test('native DAG counts admitted independent nodes against the configured capaci
  const dir=mkdtempSync(join(tmpdir(),'dag-capacity-')),s=new Store(join(dir,'db'));
  const releases=new Map();
  let children=0;
+ const routes=[];
  const runtime={s,dir,state:()=>({concurrency:1}),parentCwd:()=>dir,threadAdapter:{
-  create:async()=>({sessionId:'child-'+(++children),cwd:dir}),
+  create:async args=>{routes.push(args.model);return {sessionId:'child-'+(++children),cwd:dir};},
   send:async()=>({accepted:true}),
   waitForIdle:id=>new Promise(resolve=>releases.set(id,resolve)),
   read:async()=>({messages:[{role:'assistant',content:'Verified'}]}),
@@ -39,7 +40,7 @@ test('native DAG counts admitted independent nodes against the configured capaci
  };
  try{
   const {snapshot}=await handle({action:'start',definition:{key:'capacity',nodes:[
-   {id:'a',category:'general',prompt:'One'},{id:'b',category:'general',prompt:'Two'},
+   {id:'a',category:'general',prompt:'One',model:'local-test/fixture'},{id:'b',category:'general',prompt:'Two'},
   ]}});
   await until(()=>releases.has('child-1'));
   assert.equal(children,1);
@@ -48,6 +49,7 @@ test('native DAG counts admitted independent nodes against the configured capaci
   releases.get('child-2')();
   await until(()=>dag.manager.snapshot(snapshot.runId,'parent').status==='completed');
   assert.equal(children,2);
+  assert.deepEqual(routes,['local-test/fixture',undefined]);
  }finally{
   for(const release of releases.values())release();
   await dag.close();

@@ -48,7 +48,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const request=async(task,role='executor',signal,overrides)=>{
   const route=resolveWorkerRoute({env,role,...overrides});
   const chunks=[];
-  for await(const chunk of adapters.get(route.provider).stream({...route,signal,sessionId:'fixture-session',messages:[
+  for await(const chunk of adapters.get(route.provider).stream({...route,signal,sessionId:overrides?.sessionId??'fixture-session',messages:[
    {role:'system',content:[{type:'text',text:overrides?.system??'Shared private prefix'}]},
    {role:'user',content:[{type:'text',text:task}]},
   ]}))chunks.push(chunk);
@@ -60,7 +60,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const lead=request('alpha');
  await Promise.race([lead.then(output=>assert.ok(seen.length,output)),(async()=>{for(let i=0;i<30&&!seen.length;i++)await delay(2);})()]);
  assert.ok(seen.length);
- const more=['beta','gamma','delta'].map(task=>request(task));
+ const more=['beta','gamma','delta'].map(task=>request(task,'executor',undefined,task==='beta'?{sessionId:'second-fixture-session'}:undefined));
  await delay(15);
  assert.equal(seen.length,1);
  const outputs=await Promise.all([lead,...more]);
@@ -73,6 +73,8 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
   assert.equal(headers['x-scrum-prefix'],payload.prompt_cache_key);
   assert.match(headers['x-scrum-session'],/^[a-f0-9]{64}$/);
  }
+ assert.notEqual(seen.find(row=>row.task==='beta').headers['x-scrum-session'],seen[0].headers['x-scrum-session']);
+ assert.equal(seen.find(row=>row.task==='gamma').headers['x-scrum-session'],seen[0].headers['x-scrum-session']);
  assert.equal(metrics()['local-fixture'].warmups,1);
  assert.equal(metrics()['local-fixture'].cachedTokens,12);
  assert.doesNotMatch(JSON.stringify(metrics()),/Shared private prefix|scrum-local|alpha/);

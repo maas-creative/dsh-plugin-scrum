@@ -53,10 +53,12 @@ test('upstream keyed workpool reuses worker, refuses stale/conflicting yields an
 
 test('native workpool holds capacity until a started turn becomes idle',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'workpool-capacity-')),s=new Store(join(dir,'db'));
- const releases=new Map();
+ const releases=new Map(),routes=[];
+ const selected={provider:'local-test',model:'fixture',reasoningEffort:'off'};
+ s.set('workerModels',{default:selected});
  let children=0;
  const runtime={s,dir,state:()=>({concurrency:2}),threadAdapter:{
-  create:async()=>({sessionId:'child-'+(++children),cwd:dir}),
+  create:async args=>{routes.push(args.model);return {sessionId:'child-'+(++children),cwd:dir};},
   send:async()=>({accepted:true}),interrupt:async()=>({stopped:true}),
  }};
  const pool=createWorkpoolRuntime(runtime,{waitForIdle:id=>new Promise(resolve=>releases.set(id,resolve))});
@@ -68,6 +70,7 @@ test('native workpool holds capacity until a started turn becomes idle',async()=
   await delay(20);
   assert.equal(releases.size,2);
   assert.equal(children,2);
+  assert.deepEqual(routes,[selected,selected]);
   releases.get('child-1')();
   for(let i=0;i<100&&!releases.has('child-3');i++)await delay(5);
   assert.equal(children,3);
