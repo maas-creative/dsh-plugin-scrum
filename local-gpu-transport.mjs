@@ -76,7 +76,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
    const titleCall=incoming.get('x-scrum-internal-purpose')==='session-title';
    const anonymous=allowAnonymous&&!options.apiKey&&!incoming.has('authorization')&&!incoming.has('cf-aig-authorization');
    const placeholder='scrum-anonymous-local';
-   let key, slot, leader=false, admitted=false, first=false, done=false;
+   let key, slot, leader=false, admitted=false, first=false, done=false, extendedPayload=false;
    const releaseWarmup = success => {
     if(!leader) return;
     leader=false;
@@ -127,13 +127,14 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      stats.requests++;
      stats.active++;
      stats.peak=Math.max(stats.peak,stats.active);
-     return extensionsSupported?{...payload,cache_prompt:cachePrompt,prompt_cache_key:key,...(slot===undefined?{}:{id_slot:slot})}:payload;
+     extendedPayload=extensionsSupported;
+     return extendedPayload?{...payload,cache_prompt:cachePrompt,prompt_cache_key:key,...(slot===undefined?{}:{id_slot:slot})}:payload;
     },
     fetch:async (input, init) => {
      const headers = new Headers(init?.headers ?? input?.headers);
      headers.delete('x-scrum-internal-purpose');
      if(anonymous&&headers.get('authorization')==='Bearer '+placeholder)headers.delete('authorization');
-     if(key&&extensionsSupported) {
+     if(extendedPayload&&extensionsSupported) {
       headers.set('x-session-affinity',key);
       headers.set('x-scrum-prefix',key);
       if(options.sessionId)headers.set('x-scrum-session',createHash('sha256').update(String(options.sessionId)).digest('hex'));
@@ -141,14 +142,21 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      }
      const send=options.fetch??globalThis.fetch;
      const outgoing={...init,headers,redirect:'error'};
-     const response=await send(input,outgoing);
-     if(extensionsSupported&&[400,422].includes(response.status)&&typeof init?.body==='string'&&await unsupportedCacheFields(response)){
+     const sendStandard=async()=>{
       const body=JSON.parse(init.body);
       for(const field of ['cache_prompt','prompt_cache_key','id_slot'])delete body[field];
-      for(const field of ['x-session-affinity','x-scrum-prefix','x-scrum-session','x-scrum-slot'])headers.delete(field);
+      const plainHeaders=new Headers(headers);
+      for(const field of ['x-session-affinity','x-scrum-prefix','x-scrum-session','x-scrum-slot'])plainHeaders.delete(field);
+      return asCompletionStream(await send(input,{...outgoing,headers:plainHeaders,body:JSON.stringify(body)}));
+     };
+     // A sibling may have learned the endpoint is strict while this request was in flight.
+     const canDowngrade=extendedPayload&&typeof init?.body==='string';
+     if(canDowngrade&&!extensionsSupported)return sendStandard();
+     const response=await send(input,outgoing);
+     if(canDowngrade&&[400,422].includes(response.status)&&await unsupportedCacheFields(response)){
       extensionsSupported=false;
       await response.body?.cancel().catch(()=>{});
-      return asCompletionStream(await send(input,{...outgoing,body:JSON.stringify(body)}));
+      return sendStandard();
      }
      return asCompletionStream(response);
     },

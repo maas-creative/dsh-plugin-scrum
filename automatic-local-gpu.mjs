@@ -13,9 +13,11 @@ export function automaticLocalWorkerConfig(ctx,provider,modelId) {
 }
 
 function localLimits(model,profile) {
- const configured=profile.configuredMaxTokens?.has(model.id);
- const contextWindow=model.contextWindow===1000000&&!profile.defaultContextWindow&&!configured?32768:model.contextWindow;
- const maxTokens=model.maxTokens===128000&&!profile.defaultMaxTokens&&!configured?2048:model.maxTokens;
+ // DSH populates the profile defaults even for a registration containing just an ID.
+ const defaultWindow=(profile.defaultContextWindow??1000000)===1000000;
+ const defaultOutput=(profile.defaultMaxTokens??128000)===128000;
+ const contextWindow=model.contextWindow===1000000&&defaultWindow&&!profile.modelOverrides?.[model.id]?.contextWindow?32768:model.contextWindow;
+ const maxTokens=model.maxTokens===128000&&defaultOutput&&!profile.configuredMaxTokens?.has(model.id)?2048:model.maxTokens;
  return {contextWindow,maxTokens:Math.min(maxTokens,contextWindow-1)};
 }
 
@@ -41,8 +43,12 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
   }]};
  });
  function restore(adapter,state){
-  adapter.current=state.original;
-  adapter.modelInfo=state.originalInfo;
+  // PiAiAdapter memoizes its model registry until the profile set changes.
+  for(const [id,{wrapped,previous}] of state.providers){
+   if(state.registry.getProvider?.(id)===wrapped)state.registry.setProvider(previous);
+  }
+  if(adapter.current===state.current)adapter.current=state.original;
+  if(adapter.modelInfo===state.modelInfo)adapter.modelInfo=state.originalInfo;
  }
  function reconcile(){
   const desired=new Set();
@@ -57,37 +63,44 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
    desired.add(adapter);
    if(decorated.has(adapter))continue;
    const original=adapter.current,originalInfo=adapter.modelInfo;
-   const snapshots=new WeakSet(),transports=new Map();
-   adapter.current=function(){
+   const transports=new Map();
+   const state={original,originalInfo,transports,providers:new Map()};
+   state.current=function(){
     const value=original.call(this);
     const models=value.models;
-    if(snapshots.has(models))return value;
-    snapshots.add(models);
+    if(state.registry===models)return value;
+    state.registry=models;
+    state.providers.clear();
     for(const profile of value.profiles.values()){
      const provider=profile.piProvider;
      if(!provider||provider.auth?.oauth||!models.getModels(provider.id).some(modelEndpoint))continue;
-     models.setProvider({...provider,streamSimple(model,context,streamOptions){
+     const previous=models.getProvider?.(provider.id)??provider;
+     const wrapped={...previous,streamSimple(model,context,streamOptions){
       const baseURL=modelEndpoint(model);
-      if(!baseURL)return provider.streamSimple(model,context,streamOptions);
+      if(!baseURL)return previous.streamSimple(model,context,streamOptions);
       const key=JSON.stringify([model.provider,baseURL]);
       if(!transports.has(key))transports.set(key,createLocalGpuApi({
-       streamSimple:provider.streamSimple.bind(provider),
+       streamSimple:previous.streamSimple.bind(previous),
       },{...options,allowAnonymous:true}));
       return transports.get(key).streamSimple({...model,...localLimits(model,profile)},context,streamOptions);
-     }});
+     }};
+     models.setProvider(wrapped);
+     state.providers.set(provider.id,{previous,wrapped});
     }
     return value;
    };
-   adapter.modelInfo=function(snapshot,provider,model){
+   state.modelInfo=function(snapshot,provider,model){
     const info=originalInfo.call(this,snapshot,provider,model);
     const descriptor=snapshot.models.getModel(provider,model),profile=snapshot.profiles.get(provider);
     if(!modelEndpoint(descriptor)||profile?.piProvider?.auth?.oauth)return info;
     const limits=localLimits(descriptor,profile);
-    return {...info,context:{...info.context,contextWindow:limits.contextWindow},defaultMaxTokens:info.defaultMaxTokens??limits.maxTokens,
+    return {...info,context:{...info.context,contextWindow:limits.contextWindow},defaultMaxTokens:Math.min(info.defaultMaxTokens??limits.maxTokens,limits.maxTokens),
      reasoning:info.reasoning??{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'}};
 
    };
-   decorated.set(adapter,{original,originalInfo,transports});
+   adapter.current=state.current;
+   adapter.modelInfo=state.modelInfo;
+   decorated.set(adapter,state);
   }
   for(const [adapter,state] of decorated)if(!desired.has(adapter)){
    restore(adapter,state);

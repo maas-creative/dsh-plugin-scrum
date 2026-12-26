@@ -179,7 +179,13 @@ function automaticWorkerRoute(inherited,role) {
   const sorted=[...models].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
   const candidates=preset==='muse'?sorted.filter(model=>model.input?.includes('image')||names.muse.test(model.id)):sorted;
   const index={qwen:0,muse:0,edama:1,flash:2}[preset];
-  const picked=role==='main'?null:candidates.find(model=>names[preset].test(model.id))??candidates[index%candidates.length];
+  // Both coding and reasoning presets can be served under the Qwen family name.
+  const matches=candidates.filter(model=>names[preset].test(model.id));
+  const preferred=preset==='qwen'
+   ?matches.find(model=>/qwen[ _.-]*4[ _.-]*35b[ _.-]*a3b/i.test(model.id))
+     ??matches.find(model=>!names.flash.test(model.id))
+   :preset==='flash'?matches.find(model=>/flash/i.test(model.id)):undefined;
+  const picked=role==='main'?null:preferred??matches[0]??candidates[index%candidates.length];
   return picked&&picked.id!==inherited.model?{provider:inherited.provider,model:picked.id,reasoningEffort:'off'}:{...inherited,reasoningEffort:inherited.reasoningEffort??'off'};
  }
  return null;

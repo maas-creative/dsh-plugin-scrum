@@ -5,6 +5,55 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {registerLocalGpuGateway,registerOpenGateway} from '../opengateway.mjs';
 import {resolveWorkerRoute,fallbackModels,mayRetryModel} from '../models.mjs';
 
+test('every in-flight request rejected for cache extensions retries once on a strict endpoint',async t=>{
+ const attempts=[],pending=[];
+ const rejectExtensions=res=>{res.writeHead(422);res.end('unexpected field prompt_cache_key');};
+ const server=createServer(async(req,res)=>{
+  let raw='';
+  for await(const chunk of req)raw+=chunk;
+  const body=JSON.parse(raw),task=body.messages.at(-1).content;
+  attempts.push({task,body,headers:req.headers});
+  if('cache_prompt' in body){
+   pending.push(res);
+   // Reject the second request only after the first plain retry reaches the server.
+   if(pending.length===2)rejectExtensions(pending.shift());
+   return;
+  }
+  if(pending.length)rejectExtensions(pending.shift());
+  res.writeHead(200,{'content-type':'application/json'});
+  res.end(JSON.stringify({id:task,model:body.model,choices:[{index:0,message:{role:'assistant',content:'answer '+task},finish_reason:'stop'}]}));
+ });
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ t.after(()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();}));
+ const provider='local-strict',model='strict-model',ctx={llm:{registerAdapter:()=>()=>{}},effect:install=>t.after(install())};
+ const {adapter,metrics}=await registerLocalGpuGateway(ctx,{providers:{
+  [provider]:{baseURL:'http://127.0.0.1:'+server.address().port+'/v1',concurrency:2,timeoutMs:3000,models:[{id:model,contextWindow:32768,maxTokens:2048}]},
+ }});
+ const ask=async task=>{
+  const result=[];
+  for await(const chunk of adapter.stream({provider,model,sessionId:task,messages:[
+   {role:'system',content:[{type:'text',text:'prefix '+task}]},
+   {role:'user',content:[{type:'text',text:task}]},
+  ]}))result.push(chunk);
+  return JSON.stringify(result);
+ };
+ const replies=await Promise.all(['one','two'].map(ask));
+ assert.match(replies[0],/answer one/);
+ assert.match(replies[1],/answer two/);
+ assert.match(await ask('next'),/answer next/);
+ assert.deepEqual(attempts.map(row=>'cache_prompt' in row.body),[true,true,false,false,false]);
+ for(const row of attempts.slice(2)){
+  assert.equal(row.body.prompt_cache_key,undefined);
+  assert.equal(row.headers['x-scrum-prefix'],undefined);
+  assert.equal(row.headers['x-session-affinity'],undefined);
+  assert.equal(row.headers['x-scrum-session'],undefined);
+  assert.equal(row.headers.authorization,attempts[0].headers.authorization);
+ }
+ assert.equal(metrics()[provider].requests,3);
+ assert.equal(metrics()[provider].active,0);
+ assert.equal(metrics()[provider].failed,0);
+});
+
 test('native Scrum local gateway gates HTTP streams and preserves each response',async t=>{
  const seen=[];
  let active=0,peak=0;

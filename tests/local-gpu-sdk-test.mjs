@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
-async function runSdk(compact,{standard=false,multiple=false,authenticated=false}={}){
+async function runSdk(compact,{standard=false,multiple=false,authenticated=false,limits=true}={}){
 const root=fileURLToPath(new URL('../',import.meta.url)),dir=mkdtempSync(join(tmpdir(),'scrum-gpu-sdk-'));
 const provider=standard?'workstation':'local-scrum-fixture';
 const native=join(dirname(createRequire(import.meta.url).resolve('@deepseek-ai/dsh/package.json')),'lib','bin.js');
@@ -43,7 +43,7 @@ const standardConfig=standard?`- id: llm-pi-ai
         baseURL: ${baseURL}
         ${authenticated?'apiKeyEnv: SCRUM_FIXTURE_KEY':''}
         models:
-          - {id: fixture, contextWindow: 32768, maxTokens: 2048, reasoningEfforts: {off: null, low: low}}
+          ${limits?'- {id: fixture, contextWindow: 32768, maxTokens: 2048, reasoningEfforts: {off: null, low: low}}':'- {id: fixture}'}
           ${multiple?'- {id: muse-render, contextWindow: 32768, maxTokens: 2048}':''}
 `:'';
 const compactionConfig=standard?'':`- id: compaction-basic
@@ -66,7 +66,8 @@ export function apply(ctx){
    const executor=resolveWorkerRoute({parentAgent:agent,role:'executor'});
    const allRoles=[...new Set([...Object.keys(roles),...Object.values(localGpuPreset).flatMap(preset=>preset.roles)])];
    const allRoutes=allRoles.map(role=>resolveWorkerRoute({parentAgent:agent,role}));
-   writeFileSync(${JSON.stringify(proof)},JSON.stringify({models:models.map(item=>item.id),designer,executor,allRoutes,pressure:ctx.compaction.compactPressure.name}));
+   const info=await ctx.llm.resolveModelInfo('workstation','fixture');
+   writeFileSync(${JSON.stringify(proof)},JSON.stringify({models:models.map(item=>item.id),designer,executor,allRoutes,pressure:ctx.compaction.compactPressure.name,contextWindow:info.context.contextWindow,maxTokens:info.defaultMaxTokens}));
   })();
  });
 }
@@ -164,7 +165,7 @@ try{
  await Promise.race([(async()=>{
   for(let attempt=0;attempt<500&&!existsSync(ready);attempt++)await new Promise(resolve=>setTimeout(resolve,10));
   assert.ok(existsSync(ready),'SDK loaded Scrum and the configured provider');
-  await call('initialize',{cwd:dir,provider,model:'fixture',reasoningEffort:'low',maxTokens:256});
+  await call('initialize',{cwd:dir,provider,model:'fixture',...(limits?{reasoningEffort:'low',maxTokens:256}:{})});
   await call('session/prompt',{sessionId:'local-gpu-fixture',contentBlocks:[{type:'text',text:'Return the fixture answer.'}]});
   await replyReceived;
   if(standard&&compact){
@@ -184,6 +185,11 @@ try{
   assert.deepEqual(witness.models,advertised.map(model=>model.id));
   assert.equal(witness.designer.model,multiple?'muse-render':'fixture');
   assert.equal(witness.executor.model,'fixture');
+  if(!limits){
+   assert.equal(witness.contextWindow,32768);
+   assert.equal(witness.maxTokens,2048);
+   assert.equal(seen[0].max_tokens??seen[0].max_completion_tokens,2048);
+  }
   if(compact)assert.equal(witness.pressure,'scrumLocalPressure');
   else assert.notEqual(witness.pressure,'scrumLocalPressure');
   if(!multiple)for(const route of witness.allRoutes)assert.deepEqual([route.provider,route.model],['workstation','fixture']);
@@ -235,4 +241,8 @@ test('SDK standard OpenAI registration automatically optimizes only when enabled
 
 test('SDK standard unauthenticated provider uses its live multimodel discovery and same-provider role routes',async()=>{
  await runSdk(true,{standard:true,multiple:true});
+});
+
+test('SDK standard local registration with only a model ID gets a 32K window and bounded output',async()=>{
+ await runSdk(true,{standard:true,limits:false});
 });
