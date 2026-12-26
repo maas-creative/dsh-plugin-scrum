@@ -1,4 +1,11 @@
+import {isIP} from 'node:net';
+import {localGpuPreset} from './roles.mjs';
 import {readFileSync} from 'node:fs';import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {join} from 'node:path';import {PiAiAdapter} from '@deepseek-ai/dsh-llm-pi-ai';import {LlmError,resolveRetryPolicy} from '@deepseek-ai/dsh-llm';import {createProvider,InMemoryCredentialStore,defaultProviderAuthContext} from '@earendil-works/pi-ai';import {openAICompletionsApi} from '@earendil-works/pi-ai/api/openai-completions.lazy';
+// rc.3 calls these optional adapter capabilities even for direct routes.
+class GatewayAdapter extends PiAiAdapter {
+ alternateRoute(...args){return super.alternateRoute?.(...args);}
+ imageRequestPricing(...args){return super.imageRequestPricing?.(...args);}
+}
 const catalog=JSON.parse(readFileSync(new URL('./vendor/gateway-independent/models.json',import.meta.url),'utf8')),record=v=>v&&typeof v==='object'&&!Array.isArray(v);
 const execFileAsync=promisify(execFile);
 async function stored(authPath){try{const {stdout}=await execFileAsync(process.execPath,['-e',"process.stdout.write(require('node:fs').readFileSync(process.argv[1],'utf8'))",authPath],{timeout:1500,maxBuffer:1024*1024,windowsHide:true});return JSON.parse(stdout).opengateway}catch{return undefined}}
@@ -13,6 +20,71 @@ export async function registerOpenGateway(ctx,{config={},env=process.env,authPat
  const models=Object.entries(p.models).map(([id,m])=>({id,name:m.name||id,api:'openai-completions',provider:'opengateway',baseUrl:p.options.baseURL,reasoning:m.reasoning===true,input:(m.modalities?.input||['text']).filter(x=>['text','image'].includes(x)),cost:{input:m.cost?.input||0,output:m.cost?.output||0,cacheRead:m.cost?.cache_read||0,cacheWrite:m.cost?.cache_write||0},contextWindow:m.limit?.context||262144,maxTokens:m.limit?.output||32768}));
  const piProvider=createProvider({id:'opengateway',name:p.name,baseUrl:p.options.baseURL,auth:{apiKey:{name:p.name,resolve:async({credential})=>({auth:credential?.key?{apiKey:credential.key}:{},source:p.name})}},models,api});
  const profile={provider:'opengateway',displayName:p.name,baseURL:p.options.baseURL,piProvider,headers:p.options.headers,streamIdleTimeoutMs:300000,maxRequestImageBytes:20*1024*1024,requestImagePixelBudget:2048*2048,requestImageMaxBytes:1024*1024,retryPolicy:resolveRetryPolicy(),modelErrors:new Map(),configuredMaxTokens:new Map(),peak:new Map()},profiles=new Map([['opengateway',profile]]);
- const adapter=new PiAiAdapter({profiles:()=>profiles,resolveApiKey:async()=>{const key=await credential();if(!key)throw new LlmError('OpenGateway credential unavailable','MISSING_CREDENTIAL');return key},auth:{credentials:new InMemoryCredentialStore(),authContext:defaultProviderAuthContext()},resolveAttachments:()=>ctx.get?.('attachments')});
+ const adapter=new GatewayAdapter({profiles:()=>profiles,resolveApiKey:async()=>{const key=await credential();if(!key)throw new LlmError('OpenGateway credential unavailable','MISSING_CREDENTIAL');return key},auth:{credentials:new InMemoryCredentialStore(),authContext:defaultProviderAuthContext()},resolveAttachments:()=>ctx.get?.('attachments')});
  const directory=ctx.llm.registerConfigurableProviders([{provider:'opengateway',displayName:p.name,settingsNs:'scrum',settingsPath:['provider','opengateway'],declared:true}]),registration=ctx.llm.registerAdapter(['opengateway'],adapter);ctx.effect?.(()=>()=>{registration();directory()});return {registered:true,config:resolved,adapter};
+}
+
+const localProvidersByAdapter=new WeakMap();
+
+export function localGpuProviderConfig(ctx,provider) {
+ return localProvidersByAdapter.get(ctx.llm)?.[provider];
+}
+
+// The local adapter owns its outgoing transport. OpenGateway keeps its cloud API.
+function localHostname(host) {
+ const name=host.toLowerCase().replace(/^\[|\]$/g,'').replace(/\.$/,'');
+ const version=isIP(name);
+ if(version===4){
+  const [first,second]=name.split('.').map(Number);
+  return first===127||first===10||first===192&&second===168||first===172&&second>=16&&second<=31||
+   first===169&&second===254||first===100&&second>=64&&second<=127;
+ }
+ if(version===6)return name==='::1'||/^(?:f[cd]|fe[89ab])[0-9a-f]+:/.test(name);
+ return /^[a-z0-9-]+$/.test(name)||/\.(?:local|internal|ts\.net)$/.test(name);
+}
+
+export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}={}) {
+ const {createLocalGpuApi}=await import('./local-gpu-transport.mjs');
+ const profiles=new Map(), transports=new Map(), keys=new Map(), endpoints=new Set();
+ for(const [provider,config] of Object.entries(providers)) {
+  if(!/^local-[a-z0-9][a-z0-9-]*$/.test(provider)) throw Error('Local GPU provider IDs must start with local-');
+  const endpoint=new URL(config.baseURL);
+  if(!['http:','https:'].includes(endpoint.protocol)||endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!localHostname(endpoint.hostname))
+   throw Error('Invalid local GPU base URL');
+  const baseURL=endpoint.href.replace(/\/+$/,'');
+  if(endpoints.has(baseURL))throw Error('Declare models sharing a local endpoint under one provider');
+  endpoints.add(baseURL);
+  if(!Array.isArray(config.models)||!config.models.length) throw Error('Local GPU models must be declared');
+  const ids=new Set();
+  const models=config.models.map(({id,preset,name,contextWindow,maxTokens,input,compat,thinkingLevelMap})=>{
+   if(typeof id!=='string'||!id||ids.has(id)||!Number.isSafeInteger(contextWindow)||!Number.isSafeInteger(maxTokens)||maxTokens<1||contextWindow<=maxTokens)
+    throw Error('Local GPU model requires a unique id and explicit context and completion limits');
+   ids.add(id);
+   const entry=preset&&Object.hasOwn(localGpuPreset,preset)?localGpuPreset[preset]:null;
+   if(preset&&!entry)throw Error('Unknown Scrum local GPU preset');
+   return {id,name:name||entry?.name||id,api:'openai-completions',provider,baseUrl:baseURL,compat:{supportsReasoningEffort:Boolean(thinkingLevelMap),supportsDeveloperRole:false,supportsUsageInStreaming:true,...config.compat,...compat},reasoning:true,thinkingLevelMap:{minimal:null,low:null,medium:null,high:null,xhigh:null,max:null,...thinkingLevelMap},input:input||entry?.input||['text'],contextWindow,maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}};
+  });
+  const api=createLocalGpuApi(openAICompletionsApi(),config);
+  const piProvider=createProvider({id:provider,name:provider,baseUrl:baseURL,auth:{apiKey:{name:provider,resolve:async({credential})=>({auth:credential?.key?{apiKey:credential.key}:{},source:provider})}},models,api});
+  profiles.set(provider,{provider,displayName:provider,baseURL,piProvider,reasoning:'off',streamIdleTimeoutMs:config.timeoutMs??120000,maxRequestImageBytes:20*1024*1024,requestImagePixelBudget:2048*2048,requestImageMaxBytes:1024*1024,retryPolicy:resolveRetryPolicy(),modelErrors:new Map(),configuredMaxTokens:new Map(models.map(model=>[model.id,model.maxTokens])),peak:new Map()});
+  transports.set(provider,api);
+  keys.set(provider,config.apiKeyEnv);
+ }
+ if(!profiles.size) return {registered:false};
+ const adapter=new GatewayAdapter({
+  profiles:()=>profiles,
+  resolveApiKey:async provider=>{
+   const variable=keys.get(provider);
+   if(variable&&!env[variable]) throw new LlmError('Local GPU credential unavailable','MISSING_CREDENTIAL');
+   return variable?env[variable]:'scrum-local';
+  },
+  auth:{credentials:new InMemoryCredentialStore(),authContext:defaultProviderAuthContext()},
+  resolveAttachments:()=>ctx.get?.('attachments'),
+ });
+ const unregister=ctx.llm.registerAdapter([...profiles.keys()],adapter);
+ localProvidersByAdapter.set(ctx.llm,structuredClone(providers));
+ ctx.effect?.(()=>()=>{unregister();localProvidersByAdapter.delete(ctx.llm);});
+ const metrics=()=>Object.fromEntries(Array.from(transports,([id,transport])=>[id,transport.metrics()]));
+ ctx.commands?.register({name:'scrum-local-gpu-metrics',description:'Show aggregate local GPU request and cache counters',handler:()=>({kind:'success',text:JSON.stringify(metrics())})});
+ return {registered:true,adapter,metrics};
 }

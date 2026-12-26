@@ -19,3 +19,39 @@ test('recovery refuses a vanished child rather than accepting stale completed te
  try{const started=await first.handle({parentSession:'parent',args:{action:'start',definition:{key:'orphan',name:'Orphan',nodes:[{id:'a',category:'general',prompt:'Produce'}]}}}),id=started.snapshot.runId;for(let n=0;n<100;n++){if(first.manager.record(id,'parent').nodes[0].state==='running')break;await new Promise(resolve=>setTimeout(resolve,5))}await first.close();second=createNativeDagRuntime(runtime);await second.handle({parentSession:'parent',args:{action:'recover'}});let receipt;for(let n=0;n<100;n++){receipt=await second.handle({parentSession:'parent',args:{action:'recovery_status'}});if(receipt.status!=='running')break;await new Promise(resolve=>setTimeout(resolve,5))}assert.equal(receipt.status,'completed');const record=second.manager.snapshot(id,'parent');assert.equal(record.status,'failed');assert.equal(record.nodes[0].state,'failed');assert.equal(children,1);release();await second.handle({parentSession:'parent',args:{action:'retry',run_id:id,node_ids:['a']}});for(let n=0;n<100;n++){if(second.manager.snapshot(id,'parent').status==='completed')break;await new Promise(resolve=>setTimeout(resolve,5))}assert.equal(second.manager.snapshot(id,'parent').status,'completed');assert.equal(children,2);await second.handle({parentSession:'parent',args:{action:'cleanup',run_id:id}});
  }finally{release();await second?.close();await first.close();await new Promise(resolve=>setTimeout(resolve,10));s.close();rmSync(dir,{recursive:true,force:true})}
 });
+
+test('native DAG counts admitted independent nodes against the configured capacity',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'dag-capacity-')),s=new Store(join(dir,'db'));
+ const releases=new Map();
+ let children=0;
+ const runtime={s,dir,state:()=>({concurrency:1}),parentCwd:()=>dir,threadAdapter:{
+  create:async()=>({sessionId:'child-'+(++children),cwd:dir}),
+  send:async()=>({accepted:true}),
+  waitForIdle:id=>new Promise(resolve=>releases.set(id,resolve)),
+  read:async()=>({messages:[{role:'assistant',content:'Verified'}]}),
+  interrupt:async()=>({stopped:true}),
+ }};
+ const dag=createNativeDagRuntime(runtime);
+ const handle=args=>dag.handle({args,parentSession:'parent'});
+ const until=async predicate=>{
+  for(let n=0;n<100&&!predicate();n++)await new Promise(resolve=>setTimeout(resolve,5));
+  assert.ok(predicate());
+ };
+ try{
+  const {snapshot}=await handle({action:'start',definition:{key:'capacity',nodes:[
+   {id:'a',category:'general',prompt:'One'},{id:'b',category:'general',prompt:'Two'},
+  ]}});
+  await until(()=>releases.has('child-1'));
+  assert.equal(children,1);
+  releases.get('child-1')();
+  await until(()=>releases.has('child-2'));
+  releases.get('child-2')();
+  await until(()=>dag.manager.snapshot(snapshot.runId,'parent').status==='completed');
+  assert.equal(children,2);
+ }finally{
+  for(const release of releases.values())release();
+  await dag.close();
+  s.close();
+  rmSync(dir,{recursive:true,force:true});
+ }
+});

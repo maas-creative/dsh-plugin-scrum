@@ -241,7 +241,7 @@ export class ScrumCoordinator{
   if(method==='native_workflow')return this.nativeDagRuntime().handle({args,parentSession,callerSession});
   if(method==='ulw_toolkit')return handleUlwToolkit(this,{args,parentSession,callerSession});
   if(method==='goal_usage'){if(!parentSession||args.sessionId!==(callerSession||parentSession))throw Error('Usage source outside caller');return accountGoalUsage(this.s,parentSession,args)}
-  if(method==='goal_usage_status'){const state=this.state(parentSession);return {tokensUsed:state.tokensUsed||0,timeUsedSeconds:state.timeUsedSeconds||0,usageAvailability:state.usageAvailability||'complete',usageUnavailableEvents:state.usageUnavailableEvents||0}}
+  if(method==='goal_usage_status'){const state=this.state(parentSession);return {goal:state.goal||null,startedAt:state.startedAt??null,active:state.active===true,tokensUsed:state.tokensUsed||0,timeUsedSeconds:state.timeUsedSeconds||0,usageAvailability:state.usageAvailability||'complete',usageUnavailableEvents:state.usageUnavailableEvents||0}}
   if(method==='workpool'){if(!parentSession)fail('Parent required');return this.workpoolRuntime().handle({args,parentSession,callerSession})}
   if(method==='call_omo_agent'){if(callerSession)fail('担当から利用できないScrum操作です');return callLookupAgent(this,args,parentSession)}
   if(threadMethods.includes(method))return handleThread(this,{method,args,parentSession,callerSession});
@@ -399,7 +399,7 @@ export class ScrumCoordinator{
  const base=await realpath(p.cwd),target=resolve(base,t.output);if(!target.startsWith(base+sep))fail('タスクの出力先はプロジェクト内にしてください');
  if(this.list().filter(x=>['running','preparing','uncertain'].includes(x.status)).some(x=>!x.workspace&&(this.s.get('SELECT cwd FROM runs WHERE id=?',x.runId)?.cwd||JSON.parse(x.project).cwd)===base))continue;
  const role=pick.role||'executor';roleInstruction(role,base);
- const settings=this.s.setting('workerModels',{}),model=selectModel(settings,role,t.id,pick.category),policy=rolePolicy(role,base);
+ const settings=this.s.setting('workerModels',{}),model=selectModel(settings,role,t.id,pick.category),policy=rolePolicy(role,base,{nativeReadOnlyShell:true});
  // A Docker planner returns its plan through the fixed artifact channel; it does not edit source.
  if(this.pi.executionBackend==='docker'&&policy.planningOnly){policy.readOnly=true;policy.allow=policy.allow.filter(name=>!['write','edit'].includes(name))}
  const readOnly=policy.readOnly===true;

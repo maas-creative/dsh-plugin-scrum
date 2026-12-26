@@ -1,3 +1,4 @@
+import {z} from 'zod';
 import {BasicCompactionEngine} from '@deepseek-ai/dsh-compaction-basic';
 import {shouldDeferForCache} from './cache-pressure.mjs';
 import {compactionModeFor,isSacSession} from './compaction-mode.mjs';
@@ -73,7 +74,30 @@ function withKvSafeContext(ctx,preserveKvCache){
  });
 }
 
+const compactionOptions=z.object({
+ sacNonMain:z.boolean().optional(),
+ sacMinTokens:z.number().int().positive().optional(),
+ cooldownMs:z.number().int().nonnegative().optional(),
+ preserveKvCache:z.boolean().optional(),
+ deferWarmCache:z.boolean().optional(),
+ allowAllCacheDeferRoutes:z.boolean().optional(),
+ preferWorkRouteForSummary:z.boolean().optional(),
+});
+
 export class ScrumCompactionEngine extends BasicCompactionEngine {
+ static inject=[...new Set([...BasicCompactionEngine.inject,'sessionProjections'])];
+ static Config={
+  '~standard':{
+   version:1,
+   vendor:'scrum',
+   validate(value){
+    const native=BasicCompactionEngine.Config['~standard'].validate(value);
+    if(native.issues)return native;
+    const extra=compactionOptions['~standard'].validate(value??{});
+    return extra.issues?extra:{value:{...native.value,...extra.value}};
+   },
+  },
+ };
  constructor(ctx,config={}){
   const normalized={...config};
   if(normalized.thresholdRatio===undefined)normalized.thresholdRatio=DEFAULT_THRESHOLD_RATIO;
@@ -84,7 +108,7 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
   normalized.modelPolicies=policies;
   const hostCtx=ctx?.sessionProjections?ctx:{...ctx,sessionProjections:{register:async()=>({stateOf:()=>undefined})}};
   super(hostCtx,normalized);
-  this.ctx=ctx;
+  this.ctx=withKvSafeContext(ctx,config.preserveKvCache!==false);
   this.explicitPressure={
    ...(config.headroomTokens!==undefined?{headroomTokens:config.headroomTokens}:{}),
    ...(config.maxTokens!==undefined?{maxTokens:config.maxTokens}:{}),
@@ -99,7 +123,6 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
   this.sacNonMain=config.sacNonMain===true;
   this.sacMinTokens=Number.isSafeInteger(config.sacMinTokens)&&config.sacMinTokens>0?config.sacMinTokens:4096;
   this.cooldownMs=Number.isSafeInteger(config.cooldownMs)&&config.cooldownMs>=0?config.cooldownMs:DEFAULT_COOLDOWN_MS;
-  this.preserveKvCache=config.preserveKvCache!==false;
   this.deferWarmCache=config.deferWarmCache!==false;
   this.allowAllCacheDeferRoutes=config.allowAllCacheDeferRoutes===true;
   this.preferWorkRouteForSummary=config.preferWorkRouteForSummary===true;
@@ -124,14 +147,7 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
   if(target?.provider&&target?.model){
    try{await this.ensureModelPressurePolicy(target,target.maxTokens,signal);}catch{}
   }
-  const originalCtx=this.ctx;
-  const preserve=this.preserveKvCache!==false;
-  if(preserve)this.ctx=withKvSafeContext(originalCtx,true);
-  try{
-   return await super.compactPressure(agent,header,signal,requireBelowThreshold);
-  }finally{
-   this.ctx=originalCtx;
-  }
+  return super.compactPressure(agent,header,signal,requireBelowThreshold);
  }
 
  async deferWarmPressure(agent,signal){
@@ -354,6 +370,7 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
   const epoch=await beginCompaction(agent,{ctx:this.ctx});
   const baseConfig=this.config||{};
   const originalConfig=this.config;
+  let swappedConfig=false;
   try{
    let prepared=input;
    if(Array.isArray(prepared?.messages)){
@@ -363,7 +380,7 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
    prepared=await prepareCompactionInput(this.ctx,prepared,agent,{signal});
    const route=routeOf(agent);
    const envDefault=resolveEnvDefaultModel();
-   const preferWork=this.preferWorkRouteForSummary||Boolean(envDefault&&isLocalGpuProvider(envDefault.provider));
+   const preferWork=this.preferWorkRouteForSummary||Boolean(process.env.SCRUM_LOCAL_GPU_ROUTES)||Boolean(envDefault&&isLocalGpuProvider(envDefault.provider));
    if(route?.provider==='local-deepseek'&&!preferWork&&!baseConfig.summarizationProvider&&!baseConfig.summarizationModel){
     const existing=(baseConfig.modelPolicies||[]).find(p=>p.provider===route.provider&&p.model===route.model);
     if(!existing?.summarizationProvider&&!existing?.summarizationModel){
@@ -377,6 +394,7 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
        try{await llm.resolveModelInfo(route.provider,route.model,signal);}catch{}
       }
      }
+     swappedConfig=true;
      if(useDefaultSummarizer){
       const policies=upsertPolicy(baseConfig.modelPolicies,{provider:route.provider,model:route.model,summarizationProvider:defaultModel.provider,summarizationModel:defaultModel.model});
       this.config={...baseConfig,modelPolicies:policies};
@@ -394,7 +412,8 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
    }
    return await super.summarize(prepared,agent,signal);
   }finally{
-   this.config=originalConfig;
+   // Native pressure may discover additional model policies during summarization.
+   if(swappedConfig)this.config=originalConfig;
    await endCompaction(agent,epoch);
   }
  }

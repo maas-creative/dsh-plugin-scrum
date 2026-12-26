@@ -1,3 +1,4 @@
+import {isLocalGpuProvider,resolveWorkerRoute} from '../models.mjs';
 import {existsSync,readdirSync,readFileSync,realpathSync,statSync} from 'node:fs';
 import {basename,dirname,extname,join,relative,resolve,isAbsolute} from 'node:path';import {homedir} from 'node:os';
 import {parse,printParseErrorCode} from 'jsonc-parser';import {load,JSON_SCHEMA} from 'js-yaml';
@@ -15,7 +16,9 @@ export function loadAgentDefinitions({cwd=process.env.DSH_WORK_CWD||process.cwd(
   const instruction=raw.prompt??raw.instruction??raw.systemPrompt;
   if(!name||!instruction||typeof instruction!=='string'||['__proto__','constructor','prototype'].includes(name))return;
   const selected=tools(raw.tools);if(raw.tools!==undefined&&selected===undefined)return;
-  result[name]={name,description:typeof raw.description==='string'?raw.description:name,instruction,scope,path,mode:typeof raw.mode==='string'?raw.mode:'subagent',...(typeof raw.model==='string'?{requestedModel:raw.model}:{}),model:'gpt-6.1-sol',reasoningEffort:'low',...(selected!==undefined?{tools:selected}:{}),readOnly:raw.readOnly===true||(selected!==undefined&&!selected.some(name=>['bash','write','edit'].includes(name)))};
+  const base=resolveWorkerRoute({role:name});
+  const route=isLocalGpuProvider(base.provider)&&typeof raw.model==='string'?resolveWorkerRoute({role:name,model:raw.model}):base;
+  result[name]={name,description:typeof raw.description==='string'?raw.description:name,instruction,scope,path,mode:typeof raw.mode==='string'?raw.mode:'subagent',...(typeof raw.model==='string'?{requestedModel:raw.model}:{}),model:route.model,reasoningEffort:route.reasoningEffort,...(selected!==undefined?{tools:selected}:{}),readOnly:raw.readOnly===true||(selected!==undefined&&!selected.some(name=>['bash','write','edit'].includes(name)))};
  };
  const file=(path,scope,limit)=>{
   if(!existsSync(path))return;

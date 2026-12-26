@@ -16,6 +16,16 @@ export const roles={
  reviewer:{name:'レビュー',instruction:'指定成果物を独立に照合し、根拠付き指摘を指定の報告に記録する。対象実装を修正しない。'},
  validator:{name:'検証',instruction:'完了条件に対応する試験を実行し、実施・未実施・失敗を指定の報告に記録する。'}
 };
+export const localGpuPreset=Object.freeze({
+ muse:Object.freeze({name:'Muse Glimmer 1.5 30B (UD-Q4_K_XL)',roles:Object.freeze(['designer','front-end-engineer','autonomous','look-at','multimodal-looker','sisyphus','atlas','hephaestus']),input:Object.freeze(['text','image'])}),
+ qwen:Object.freeze({name:'Qwen4-35B-A3B',roles:Object.freeze(['main','executor','validator','explore']),input:Object.freeze(['text'])}),
+ edama:Object.freeze({name:'edama-petit-0.1-31b-a3b',roles:Object.freeze(['writer','researcher','librarian','reviewer']),input:Object.freeze(['text'])}),
+ flash:Object.freeze({name:'Qwen 3.8 Flash Next',roles:Object.freeze(['architect','oracle','plan-consultant','plan-reviewer','planner']),input:Object.freeze(['text'])}),
+});
+export function localGpuPresetForRole(role) {
+ const canonical=resolveRole(role);
+ return Object.keys(localGpuPreset).find(key=>localGpuPreset[key].roles.includes(canonical))||'qwen';
+}
 // The UI and new assignments start with a small, complete thinking-to-action
 // loop. Legacy roles remain addressable for saved sessions and explicit API
 // requests, but they are not shown as the default worker catalog.
@@ -34,11 +44,11 @@ export function roleInstruction(role='executor',cwd,available={}){
  if(override.disable===true)throw Error('担当役割は設定で無効化されています：'+original);
  return '担当役割：'+r.name+'。'+(instructions===r.instruction?'':r.instruction+'\n\n')+instructions+(typeof override.prompt_append==='string'?'\n'+override.prompt_append:'')+'\n\n'+scrumRoleContract;
 }
-export function rolePolicy(role='executor',cwd){
+export function rolePolicy(role='executor',cwd,{nativeReadOnlyShell=false}={}){
  roleInstruction(role,cwd);role=resolveRole(role);
  const definition=(Object.hasOwn(roles,role)?roles[role]:loadAgentDefinitions({cwd})[role]);if(definition.nativeTools){const mapping={find:['glob'],ls:['glob','read'],x_search:['web_search']},allow=definition.nativeTools.filter(rule=>rule.allow).flatMap(rule=>mapping[rule.pattern]||[rule.pattern]);if(definition.readOnly){return {readOnly:true,allow:[...new Set([...allow.filter(name=>!['bash','write','edit'].includes(name)),'skill','scrum_report','workpool','hashline_read','session_read','session_search','memory_read','memory_search'])]}}return {readOnly:false,allow:[...new Set([...allow,'skill','scrum_report','workpool','hashline_read','session_read','session_search','memory_read','memory_search'])]};}
  if(definition.tools)return {readOnly:definition.readOnly,allow:[...new Set([...definition.tools,'scrum_report','workpool'])].filter(name=>!['subagent','subagent_fork','send_message','interrupt_agent','list_agents','workflow'].includes(name))};
  if(role==='planner')return {planningOnly:true,readOnly:false,allow:['computer','computer_stop','oauth_setup','skill_mcp','read','glob','grep','skill','write','edit','hashline_read','ask_user_question','todo_write','scrum_report','workpool','session_read','session_search','memory_read','memory_search','web_search','fetch_content','get_search_content']};
  const readOnly=definition.readOnly===true||['planner','researcher','reviewer','validator'].includes(role);
- return {readOnly,...(readOnly?{allow:['bash','todo_write','workpool','ask_user_question','read','read_image','glob','grep','project_search','skill','scrum_report','ast_grep_search','ast_grep_scan','hashline_read','lsp_status','lsp_diagnostics','lsp_prepare_rename','lsp_goto_definition','lsp_find_references','lsp_symbols','session_list','session_info','session_read','session_search','memory_read','memory_search',...(['reviewer','plan-reviewer','explore'].includes(role)?[]:['web_search','fetch_content','get_search_content'])]}:{deny:['subagent','subagent_fork','send_message','interrupt_agent','list_agents','workflow']})};
+ return {readOnly,...(readOnly?{allow:[...(!nativeReadOnlyShell&&['reviewer','researcher'].includes(role)?[]:['bash']),'todo_write','workpool','ask_user_question','read','read_image','glob','grep','project_search','skill','scrum_report','ast_grep_search','ast_grep_scan','hashline_read','lsp_status','lsp_diagnostics','lsp_prepare_rename','lsp_goto_definition','lsp_find_references','lsp_symbols','session_list','session_info','session_read','session_search','memory_read','memory_search',...(['reviewer','plan-reviewer','explore'].includes(role)?[]:['web_search','fetch_content','get_search_content'])]}:{deny:['subagent','subagent_fork','send_message','interrupt_agent','list_agents','workflow']})};
 }

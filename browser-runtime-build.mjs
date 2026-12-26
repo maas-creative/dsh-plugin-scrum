@@ -9,7 +9,7 @@ export async function buildBrowserRuntime(outputDirectory) {
   const output=resolve(outputDirectory),source=join(root,'vendor/browser-independent');
   mkdirSync(output,{recursive:true});
   const result=await build({absWorkingDir:root,entryPoints:['vendor/browser-independent/src/index.js'],
-    outfile:join(output,'index.js'),bundle:true,format:'esm',platform:'node',target:'node24',
+    outfile:join(output,'index.js'),preserveSymlinks:true,bundle:true,format:'esm',platform:'node',target:'node24',
     external:['bun:sqlite'],metafile:true,
     banner:{js:'import {createRequire as scrumCreateRequire} from "node:module";const require=scrumCreateRequire(import.meta.url);'}});
   copyFileSync(join(source,'src/page-bundle.js'),join(output,'page-bundle.js'));

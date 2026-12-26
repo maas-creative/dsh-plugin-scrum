@@ -1,6 +1,6 @@
 import {Remote,TypertRemoteService} from '@deepseek-ai/dsh-typert-protocol';
 import {roles,workerRoles} from './roles.mjs';
-import {saveModel,defaultModel} from './models.mjs';
+import {saveModel,selectModel} from './models.mjs';
 
 // Public Remote markers use the SDK's decorator API, without a transpilation step.
 const initializers=[];
@@ -35,8 +35,8 @@ export class ScrumUiService extends TypertRemoteService {
     catalog.push({provider:id,models});
    }catch{catalog.push({provider:id,models:[],unavailable:true})}
   }
-  const models=this.runtime?.s.setting('workerModels',{default:defaultModel})||{default:defaultModel};
-  return {roles:workerRoles(models),mainWorker:models.main||models.default||defaultModel,models,catalog,writable:!!this.runtime?.s};
+  const models=this.runtime?.s.setting('workerModels',{default:selectModel()})||{default:selectModel()};
+  return {roles:workerRoles(models),mainWorker:selectModel(models,'main'),models,catalog,writable:!!this.runtime?.s};
  }
  async saveModel(body){
   if(!this.runtime?.s)throw Error('Model settings are owned by the connected Scrum host');

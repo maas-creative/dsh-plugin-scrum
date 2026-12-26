@@ -1,5 +1,5 @@
 import {categories} from './categories.mjs';
-import {roles} from './roles.mjs';
+import {roles,localGpuPresetForRole} from './roles.mjs';
 export const defaultModel={provider:'openai-codex',model:'gpt-6.1-sol',reasoningEffort:'low'};
 const LOCAL_PROVIDER_PATTERN=/^(?:local(?:-|$)|smalltide(?:-|$)|gb10(?:-|$)|spark(?:-|$)|ollama(?:-|$)|vllm(?:-|$)|sglang(?:-|$)|llama(?:-|$)|mlx(?:-|$)|lmstudio(?:-|$)|openai-compatible(?:-|$))/i;
 export function isLocalGpuProvider(provider){return typeof provider==='string'&&LOCAL_PROVIDER_PATTERN.test(provider.trim());}
@@ -38,10 +38,10 @@ export function resolveEnvDefaultModel(env=process.env){
   try{
    const parsed=JSON.parse(env.DSH_MODEL);
    const spec=parseModelSpec(parsed);
-   if(spec?.model)return {provider:spec.provider||env.SCRUM_DEFAULT_PROVIDER||defaultModel.provider,model:spec.model,reasoningEffort:spec.reasoningEffort??env.SCRUM_DEFAULT_REASONING_EFFORT??defaultModel.reasoningEffort};
+   if(spec?.model)return {provider:spec.provider||env.SCRUM_DEFAULT_PROVIDER||defaultModel.provider,model:spec.model,reasoningEffort:spec.reasoningEffort??env.SCRUM_DEFAULT_REASONING_EFFORT??(isLocalGpuProvider(spec.provider||env.SCRUM_DEFAULT_PROVIDER)?'off':defaultModel.reasoningEffort)};
   }catch{
    const spec=parseModelSpec(env.DSH_MODEL,env.SCRUM_DEFAULT_PROVIDER);
-   if(spec?.model)return {provider:spec.provider||defaultModel.provider,model:spec.model,reasoningEffort:env.SCRUM_DEFAULT_REASONING_EFFORT??defaultModel.reasoningEffort};
+   if(spec?.model)return {provider:spec.provider||defaultModel.provider,model:spec.model,reasoningEffort:env.SCRUM_DEFAULT_REASONING_EFFORT??(isLocalGpuProvider(spec.provider)?'off':defaultModel.reasoningEffort)};
   }
  }
  const rawModel=env.SCRUM_DEFAULT_MODEL||env.SCRUM_MODEL;
@@ -95,6 +95,7 @@ export function isCustomModelAllowed({candidate,settings,catalog,config,env=proc
  const resolved=resolveDefaultModel({settings,config,env,parentAgent});
  if(match(resolved))return true;
  if(match(routeFromAgent(parentAgent)))return true;
+ for(const key of ['muse','qwen','edama','flash'])if(match(localPresetRoute(key,env)))return true;
  if(settings&&typeof settings==='object'){
   for(const entry of [settings.default,settings.main,...Object.values(settings.roles||{}),...Object.values(settings.categories||{}),...Object.values(settings.tasks||{}),...(settings.fallbacks?.default||[]),...(settings.fallbacks?.main||[]),...Object.values(settings.fallbacks?.roles||{}).flat(),...Object.values(settings.fallbacks?.categories||{}).flat(),...Object.values(settings.fallbacks?.tasks||{}).flat()]){
    if(match(entry))return true;
@@ -110,9 +111,18 @@ export function isCustomModelAllowed({candidate,settings,catalog,config,env=proc
 }
 // Task overrides take priority over role overrides and the shared default.
 export function selectModel(settings={},role='executor',taskId,category,options={}){
- return settings.tasks?.[taskId]||(role==='main'?settings.main:settings.roles?.[role])||settings.categories?.[category]||settings.default||resolveEnvDefaultModel(options.env)||defaultModel;
+ const configured=settings.tasks?.[taskId]||(role==='main'?settings.main:settings.roles?.[role])||settings.categories?.[category]||settings.default;
+ const env=options.env??process.env;
+ if(configured)return configured;
+ if(env.SCRUM_LOCAL_GPU_ROUTES||env.SCRUM_ROLE_MODELS)return resolveWorkerRoute({role,taskId,category,env});
+ return resolveEnvDefaultModel(env)||defaultModel;
 }
-export function fallbackModels(settings={},role,taskId,category){return settings.fallbacks?.tasks?.[taskId]||settings.fallbacks?.roles?.[role]||settings.fallbacks?.categories?.[category]||settings.fallbacks?.default||[];}
+export function fallbackModels(settings={},role,taskId,category,{env=process.env}={}){
+ const configured=settings.fallbacks?.tasks?.[taskId]||(role==='main'?settings.fallbacks?.main:settings.fallbacks?.roles?.[role])||settings.fallbacks?.categories?.[category]||settings.fallbacks?.default;
+ if(configured)return configured;
+ const primary=resolveWorkerRoute({settings,role,taskId,category,env}),flash=localPresetRoute('flash',env);
+ return flash&&isLocalGpuProvider(primary.provider)&&!(primary.provider===flash.provider&&primary.model===flash.model)?[flash]:[];
+}
 export function mayRetryModel(operation){const error=operation.error||'';return !operation.toolStarted&&!operation.toolEvidence?.length&&!/401|403|authenticat|permission|api.?key|unauthori[sz]ed|forbidden/i.test(error)&&/429|503|rate.?limit|overloaded|model.*(unavailable|not found)|provider.*unavailable|ECONNREFUSED|ECONNRESET|ENETUNREACH|ETIMEDOUT|fetch failed/i.test(error);}
 export function saveModel(store,body,catalog){
  const role=body.role||'',category=body.category||'',target=body.taskId||'';
@@ -121,7 +131,7 @@ export function saveModel(store,body,catalog){
  if(category&&!categories[category]&&!store.setting('scrumCategories',{})[category])throw Error('担当カテゴリがありません');
  if([role,category,target].filter(Boolean).length>1)throw Error('割り当て先は一つだけ指定してください');
  if(target&&!store.get('SELECT id FROM tasks WHERE id=?',target))throw Error('タスクがありません');
- const settings=store.setting('workerModels',{default:resolveDefaultModel(),tasks:{}}),group=target?'tasks':(!main&&role)?'roles':category?'categories':null,key=target||role||category;
+ const settings=store.setting('workerModels',{default:resolveWorkerRoute({role:'main'}),tasks:{}}),group=target?'tasks':(!main&&role)?'roles':category?'categories':null,key=target||role||category;
  if(group)settings[group]||={};
  if(body.reset===true&&(group||main)){if(main)delete settings.main;else delete settings[group][key];if(settings.fallbacks?.[group||''])delete settings.fallbacks[group][key];if(main&&settings.fallbacks)delete settings.fallbacks.main;store.set('workerModels',settings);return settings;}
  const valid=m=>m&&catalog.some(p=>p.provider===m.provider&&p.models.some(x=>{
@@ -138,4 +148,27 @@ export function saveModel(store,body,catalog){
  }
  const selected={provider:body.model.provider,model:body.model.model,reasoningEffort:body.model.reasoningEffort};
  if(group)settings[group][key]=selected;else settings[main?'main':'default']=selected;store.set('workerModels',settings);return settings;
+}
+
+function localPresetRoute(key,env) {
+ if(!env?.SCRUM_LOCAL_GPU_ROUTES)return null;
+ const route=parseModelSpec(JSON.parse(env.SCRUM_LOCAL_GPU_ROUTES)?.[key]);
+ if(!route?.model||!isLocalGpuProvider(route.provider))return null;
+ return {...route,reasoningEffort:route.reasoningEffort??'off'};
+}
+
+export function resolveWorkerRoute({parentAgent,role,category,taskId,settings,model,provider,reasoningEffort,env=process.env}={}) {
+ const inherited=routeFromAgent(parentAgent);
+ const configured=settings?.tasks?.[taskId]||(role==='main'?settings?.main:settings?.roles?.[role])||settings?.categories?.[category]||settings?.default;
+ const roles=env.SCRUM_ROLE_MODELS?JSON.parse(env.SCRUM_ROLE_MODELS):null;
+ const preset=localPresetRoute(localGpuPresetForRole(role),env);
+ const roleRoute=parseModelSpec(roles?.[role],preset?.provider||resolveEnvDefaultModel(env)?.provider||inherited?.provider);
+ const selected=configured||roleRoute||preset;
+ return resolveDefaultModel({parentAgent,role,taskId,category,settings:selected?{default:selected}:undefined,model,provider,reasoningEffort,env});
+}
+
+export function matchesWorkerRoute(actual,expected) {
+ return actual?.model===expected.model&&
+  (actual.provider===undefined||actual.provider===expected.provider)&&
+  (actual.reasoningEffort??'off')===expected.reasoningEffort;
 }

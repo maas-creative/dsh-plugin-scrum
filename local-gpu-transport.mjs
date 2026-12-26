@@ -1,0 +1,146 @@
+import {createHash} from 'node:crypto';
+import {lazyStream} from '@earendil-works/pi-ai/api/lazy';
+
+function waitForChange(changes, signal) {
+ return new Promise((resolve, reject) => {
+  signal.throwIfAborted();
+  const wake = () => { cleanup(); resolve(); };
+  const abort = () => { cleanup(); reject(signal.reason); };
+  const cleanup = () => {
+   changes.delete(wake);
+   signal.removeEventListener('abort', abort);
+  };
+  changes.add(wake);
+  signal.addEventListener('abort', abort, {once:true});
+ });
+}
+
+// Some compatible servers return a JSON completion even when streaming is requested.
+async function asCompletionStream(response) {
+ if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))return response;
+ const payload=await response.json();
+ if(!Array.isArray(payload.choices))throw Error('Invalid local GPU completion response');
+ const {id,model,created,usage}=payload;
+ const frame=choices=>'data: '+JSON.stringify({id,model,created,object:'chat.completion.chunk',choices})+'\n\n';
+ const data=frame(payload.choices.map(({index,message})=>({index,delta:{
+  role:message?.role,
+  content:message?.content,
+  reasoning_content:message?.reasoning_content,
+  tool_calls:message?.tool_calls?.map((tool,index)=>({...tool,index})),
+ },finish_reason:null})))+
+ 'data: '+JSON.stringify({id,model,created,object:'chat.completion.chunk',usage,choices:payload.choices.map(({index,finish_reason})=>({index,delta:{},finish_reason}))})+'\n\ndata: [DONE]\n\n';
+ const headers=new Headers(response.headers);
+ headers.delete('content-length');
+ headers.delete('content-encoding');
+ headers.set('content-type','text/event-stream');
+ return new Response(data,{status:response.status,headers});
+}
+
+export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000, warmMs=30000}={}) {
+ if(!Number.isSafeInteger(concurrency)||concurrency<1||!Number.isSafeInteger(slots)||slots<0||
+    !Number.isSafeInteger(timeoutMs)||timeoutMs<1||!Number.isSafeInteger(warmMs)||warmMs<1)
+  throw new Error('Invalid Scrum local GPU capacity or timeout');
+ const warm = new Map(), warming = new Set(), occupied = new Set(), slotPrefixes = new Map(), changes = new Set();
+ const stats = {requests:0, warmups:0, waited:0, failed:0, active:0, peak:0, firstTokenMs:0, firstTokenCount:0, cachedTokens:0, promptTokens:0};
+ const notify = () => { for(const wake of changes) wake(); };
+ function stream(method, model, context, options={}) {
+  return lazyStream(model, async () => {
+   const timeout = AbortSignal.timeout(timeoutMs);
+   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
+   const started = performance.now();
+   let key, slot, leader=false, admitted=false, first=false, done=false;
+   const releaseWarmup = success => {
+    if(!leader) return;
+    leader=false;
+    warming.delete(key);
+    if(success) {
+     if(warm.size>=1024) warm.delete(warm.keys().next().value);
+     warm.set(key,performance.now()+warmMs);
+    }
+    notify();
+   };
+   const inner = api[method](model, context, {
+    ...options, signal,
+    maxTokens:Math.min(options.maxTokens??model.maxTokens,model.maxTokens),
+    onPayload:async (original, selected) => {
+     const payload = await options.onPayload?.(original, selected) ?? original;
+     const prefix = [];
+     for(const message of payload.messages ?? []) {
+      if(!['system','developer'].includes(message.role)) break;
+      prefix.push(message);
+     }
+     key = createHash('sha256').update(JSON.stringify([
+      model.provider, model.baseUrl, payload.model, prefix, payload.tools, payload.tool_choice
+     ])).digest('hex');
+     slot = slots ? Number.parseInt(key.slice(0,8),16)%slots : undefined;
+     const blocked = () => warming.has(key)||stats.active>=concurrency||occupied.has(slot);
+     if(blocked()) stats.waited++;
+     while(blocked()) await waitForChange(changes,signal);
+     signal.throwIfAborted();
+     if(slot!==undefined) {
+      const previous=slotPrefixes.get(slot);
+      if(previous&&previous!==key)warm.delete(previous);
+      slotPrefixes.set(slot,key);
+     }
+     if(!(warm.get(key)>performance.now())) {
+      leader=true;
+      warming.add(key);
+      stats.warmups++;
+     }
+     if(slot!==undefined) occupied.add(slot);
+     admitted=true;
+     stats.requests++;
+     stats.active++;
+     stats.peak=Math.max(stats.peak,stats.active);
+     return {...payload, cache_prompt:true, prompt_cache_key:key, ...(slot===undefined?{}:{id_slot:slot})};
+    },
+    fetch:(input, init) => {
+     const headers = new Headers(init?.headers ?? input?.headers);
+     if(key) {
+      headers.set('x-session-affinity',key);
+      headers.set('x-scrum-prefix',key);
+      if(options.sessionId)headers.set('x-scrum-session',createHash('sha256').update(String(options.sessionId)).digest('hex'));
+      if(slot!==undefined) headers.set('x-scrum-slot',String(slot));
+     }
+     return (options.fetch ?? globalThis.fetch)(input,{...init,headers,redirect:'error'}).then(asCompletionStream);
+    },
+   });
+   return {
+    async *[Symbol.asyncIterator]() {
+     try {
+      for await(const event of inner) {
+       if(!first&&['text_delta','thinking_delta','toolcall_delta','done'].includes(event.type)) {
+        first=true;
+        stats.firstTokenMs+=performance.now()-started;
+        stats.firstTokenCount++;
+        releaseWarmup(true);
+       }
+       if(event.type==='done') {
+        done=true;
+        const usage=event.message?.usage;
+        stats.cachedTokens+=usage?.cacheRead||0;
+        stats.promptTokens+=(usage?.input||0)+(usage?.cacheRead||0);
+       }
+       yield event;
+      }
+     } finally {
+      if(!done) stats.failed++;
+      releaseWarmup(false);
+     if(!done&&key)warm.delete(key);
+      if(admitted) {
+       stats.active--;
+       if(slot!==undefined) occupied.delete(slot);
+       notify();
+      }
+     }
+    },
+    result:()=>inner.result()
+   };
+  });
+ }
+ return {
+  stream:(...args)=>stream('stream',...args),
+  streamSimple:(...args)=>stream('streamSimple',...args),
+  metrics:()=>({...stats}),
+ };
+}

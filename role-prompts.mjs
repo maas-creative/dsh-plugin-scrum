@@ -20,7 +20,7 @@ export function upstreamRolePrompt(role,{agents=[],tools=[],skills=[],categories
 export const scrumRoleContract=`Scrum execution requirements:
 Treat the human's stated purpose, constraints, and acceptance criteria as the source of truth. Before acting, preserve the intent and decision points in the task record; do not replace them with a convenient local proxy. When tradeoffs or ambiguity matter, expose them for human judgment instead of silently deciding.
 Use the tools available in this session and follow the user's authorization and file ownership boundaries.
-Use the configured worker model and reasoning effort; the shared default is GPT 6.1 Sol low only when no per-worker setting exists. Role instructions do not override model settings.
+Use the configured worker model and reasoning effort; the shared default is GPT 6.1 Sol with low reasoning when no other worker route is configured. Role instructions do not override model settings.
 For delegated tasks, record the task ID, requested output and acceptance criteria. Retrieve the report, inspect the output, and record acceptance through scrum_review. A report alone does not prove completion or submission.
 When delegation is prohibited, perform the authorized work directly.
 Report failed checks and remaining work accurately. Continue until the assigned acceptance criteria are satisfied or a concrete external blocker requires user action.
