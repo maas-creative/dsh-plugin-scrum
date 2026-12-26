@@ -133,9 +133,16 @@ export function saveModel(store,body,catalog){
  if(category&&!categories[category]&&!store.setting('scrumCategories',{})[category])throw Error('担当カテゴリがありません');
  if([role,category,target].filter(Boolean).length>1)throw Error('割り当て先は一つだけ指定してください');
  if(target&&!store.get('SELECT id FROM tasks WHERE id=?',target))throw Error('タスクがありません');
- const settings=store.setting('workerModels',{default:resolveWorkerRoute({role:'main'}),tasks:{}}),group=target?'tasks':(!main&&role)?'roles':category?'categories':null,key=target||role||category;
+ // Saving one role must leave automatic selection active for the other roles.
+ const settings=store.setting('workerModels',{}),group=target?'tasks':(!main&&role)?'roles':category?'categories':null,key=target||role||category;
  if(group)settings[group]||={};
- if(body.reset===true&&(group||main)){if(main)delete settings.main;else delete settings[group][key];if(settings.fallbacks?.[group||''])delete settings.fallbacks[group][key];if(main&&settings.fallbacks)delete settings.fallbacks.main;store.set('workerModels',settings);return settings;}
+ if(body.reset===true){
+  const field=main?'main':'default';
+  if(group){delete settings[group][key];if(settings.fallbacks?.[group])delete settings.fallbacks[group][key]}
+  else{delete settings[field];if(settings.fallbacks)delete settings.fallbacks[field]}
+  store.set('workerModels',settings);
+  return settings;
+ }
  const valid=m=>m&&catalog.some(p=>p.provider===m.provider&&p.models.some(x=>{
   if(x.id!==m.model)return false;
   const efforts=normalizeReasoningEfforts(x);

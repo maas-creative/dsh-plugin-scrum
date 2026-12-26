@@ -42,9 +42,13 @@
     {
       "component": "Scrum UI",
       "runtime": "client.js",
-      "runtimeSha256": "634cb39fbb0e8823a2617719ae31902a6813c207cd6022886c7a8e3d97cdcaaf",
+      "runtimeSha256": "9ac54d2876b38f95b78395f8d01e5908ecde231646e39d36a07a680a93f10a4d",
       "preferredSource": [
         "client-source.js",
+        "client-view.jsx",
+        "client-session.mjs",
+        "client-messages.mjs",
+        "client-style.mjs",
         "vendor/client-build-source/zod"
       ],
       "build": "npm run build:client",

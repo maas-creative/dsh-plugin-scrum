@@ -121,6 +121,8 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const more=['beta','gamma','delta'].map(task=>request(task,'executor',undefined,task==='beta'?{sessionId:'second-fixture-session'}:undefined));
  await delay(15);
  assert.equal(seen.length,1);
+ assert.equal(metrics()['local-fixture'].singleFlightWaiting,3);
+ assert.equal(metrics()['local-fixture'].active,1);
  const outputs=await Promise.all([lead,...more]);
  assert.deepEqual(outputs.map((output,i)=>output.includes('reply '+['alpha','beta','gamma','delta'][i])),[true,true,true,true]);
  assert.equal(peak,2);
@@ -134,6 +136,9 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  assert.notEqual(seen.find(row=>row.task==='beta').headers['x-scrum-session'],seen[0].headers['x-scrum-session']);
  assert.equal(seen.find(row=>row.task==='gamma').headers['x-scrum-session'],seen[0].headers['x-scrum-session']);
  assert.equal(metrics()['local-fixture'].warmups,1);
+ assert.equal(metrics()['local-fixture'].singleFlightWaited,3);
+ assert.equal(metrics()['local-fixture'].singleFlightWaiting,0);
+ assert.equal(metrics()['local-fixture'].capacity,2);
  assert.equal(metrics()['local-fixture'].cachedTokens,12);
  assert.doesNotMatch(JSON.stringify(metrics()),/Shared private prefix|scrum-local|alpha/);
  const failing=assert.rejects(request('fail','reviewer'));
@@ -171,6 +176,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  await timeout;
  assert.match(await request('after timeout','architect'),/reply after timeout/);
  assert.equal(metrics()['local-second'].active,0);
+ assert.equal(metrics()['local-second'].capacity,1);
  assert.match(await request('json'),/plain completion/);
  assert.match(await request('changed',undefined,undefined,{system:'Different prefix'}),/reply changed/);
  assert.notEqual(seen.at(-1).payload.prompt_cache_key,seen[0].payload.prompt_cache_key);

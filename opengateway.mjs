@@ -118,5 +118,12 @@ export async function registerLocalGpuGateway(ctx,{providers={},env=process.env,
  ctx.effect?.(()=>()=>{removeCatalog();unregister();localProvidersByAdapter.delete(ctx.llm);});
  const metrics=()=>Object.fromEntries(Array.from(transports,([id,transport])=>[id,transport.metrics()]));
  ctx.commands?.register({name:'scrum-local-gpu-metrics',description:'Show aggregate local GPU request and cache counters',handler:()=>({kind:'success',text:JSON.stringify(metrics())})});
- return {registered:true,adapter,metrics};
+ const inspect=(provider,model,sessionId)=>{
+  if(!transports.has(provider))return null;
+  const models=adapter.current().models.getModels(provider);
+  const transport=transports.get(provider);
+  return models.some(entry=>entry.id===model)?{modelCount:models.length,metrics:transport.metrics(),
+   lastToolCount:transport.lastToolCount(sessionId,model)}:null;
+ };
+ return {registered:true,adapter,metrics,inspect};
 }

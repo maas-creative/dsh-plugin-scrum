@@ -1,4 +1,4 @@
-import {createLocalGpuApi} from './local-gpu-transport.mjs';
+import {createLocalGpuApi,localGpuCapacity} from './local-gpu-transport.mjs';
 import {localOpenAiEndpoint} from './local-endpoint.mjs';
 import {registerAutomaticCompaction} from './automatic-local-compaction.mjs';
 import {registerAutomaticWorkerCatalog} from './models.mjs';
@@ -32,6 +32,16 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
   return snapshot.profiles.get(provider)?.piProvider?.auth?.oauth?[]:snapshot.models.getModels(provider).filter(model=>modelEndpoint(model)&&!adapter.alternateRoute?.(provider,model.id));
  };
  const isLocal=(provider,model)=>allModels(provider).some(entry=>!model||entry.id===model);
+ // Inspect only the selected endpoint. Never expose the adapter, URL or credentials.
+ isLocal.inspect=(provider,model,sessionId)=>{
+  const models=allModels(provider);
+  const selected=models.find(entry=>entry.id===model);
+  if(!selected)return null;
+  const key=JSON.stringify([provider,modelEndpoint(selected)]);
+  const transport=decorated.get(llm.adapters.get(provider).adapter)?.transports.get(key);
+  return {modelCount:models.length,metrics:transport?.metrics()??{capacity:localGpuCapacity(options)},
+   lastToolCount:transport?.lastToolCount(sessionId,model)??null};
+ };
  const removeCatalog=registerAutomaticWorkerCatalog(allModels);
  nativeRoutes.set(llm,(provider,id)=>{
   const model=allModels(provider).find(entry=>entry.id===id);

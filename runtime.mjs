@@ -256,7 +256,17 @@ export class ScrumCoordinator{
   if(method==='parent_input'){this.parentInput(parentSession);return {reset:true}}
   if(method==='parent_idle'){if(typeof args.reason!=='string'||typeof args.pendingQuestion!=='boolean'||args.pendingTodos!==undefined&&(!Array.isArray(args.pendingTodos)||args.pendingTodos.some(t=>typeof t?.content!=='string'||!['pending','in_progress'].includes(t.status))))fail('Invalid parent idle observation');return this.parentIdle(parentSession,args)}
   if(method==='compaction_guard'){if(!['begin','end'].includes(args.action)||!Number.isSafeInteger(args.epoch)||args.epoch<1)fail('Invalid compaction guard');const key='scrumCompaction:'+parentSession,old=this.s.setting(key,{});if(args.action==='begin')this.s.set(key,{epoch:(old.epoch||0)+1,startedAt:Date.now()});else if(old.epoch===args.epoch)this.s.set(key,{...old,acknowledgedEpoch:args.epoch});return this.s.setting(key,{})}
-  if(method==='status')return {...this.state(parentSession),workerModels:this.s.setting('workerModels',{default:selectModel()}),assignments:owned.map(a=>{const task=this.s.get('SELECT title,waitReason,waitingFor FROM tasks WHERE id=?',a.taskId);return {...a,title:task?.title,waitReason:task?.waitReason,waitingFor:task?.waitingFor}}),reports:this.reports.all().filter(r=>r.parentSession===parentSession)};
+  if(method==='status')return {
+   ...this.state(parentSession),workerModels:this.s.setting('workerModels',{default:selectModel()}),
+   assignments:owned.map(a=>{
+    const task=this.s.get('SELECT title,waitReason,waitingFor FROM tasks WHERE id=?',a.taskId);
+    const waiting=['blocked','waiting','paused','queued'].includes(a.status);
+    return {...a,title:task?.title||a.title,
+     waitReason:task?.waitReason||(waiting?a.waitReason:undefined),
+     waitingFor:task?.waitingFor||(waiting?a.waitingFor:undefined)};
+   }),
+   reports:this.reports.all().filter(r=>r.parentSession===parentSession),
+  };
   if(method==='list')return owned;
   if(method==='output')return backgroundOutput(this,args,parentSession);
   if(!['stop-continuation','retry'].includes(method)&&await this.reports.isBusy(parentSession))fail('親の応答が終わってから操作してください',409);

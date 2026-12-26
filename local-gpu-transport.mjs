@@ -59,12 +59,21 @@ async function unsupportedCacheFields(response) {
  }
 }
 
+export function localGpuCapacity({concurrency=2,slots=0}={}) {
+ // Two-slot servers use auto allocation. A single pinned slot serializes requests.
+ return slots===1?1:concurrency;
+}
+
 export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000, warmMs=30000,titleReasoning=true,allowAnonymous=false}={}) {
  if(!Number.isSafeInteger(concurrency)||concurrency<1||!Number.isSafeInteger(slots)||slots<0||
     !Number.isSafeInteger(timeoutMs)||timeoutMs<1||!Number.isSafeInteger(warmMs)||warmMs<1)
   throw new Error('Invalid Scrum local GPU capacity or timeout');
  const warm = new Map(), warming = new Set(), occupied = new Set(), slotPrefixes = new Map(), changes = new Set();
- const stats = {requests:0, warmups:0, waited:0, failed:0, active:0, peak:0, firstTokenMs:0, firstTokenCount:0, cachedTokens:0, promptTokens:0};
+ const toolCounts=new Map();
+ const toolKey=(id,model)=>createHash('sha256').update(JSON.stringify([String(id),model])).digest('hex');
+ const stats = {requests:0, warmups:0, waited:0, singleFlightWaited:0, singleFlightWaiting:0,
+  failed:0, active:0, capacity:localGpuCapacity({concurrency,slots}), peak:0,
+  firstTokenMs:0, firstTokenCount:0, cachedTokens:0, promptTokens:0};
  let extensionsSupported=true;
  const notify = () => { for(const wake of changes) wake(); };
  function stream(method, model, context, options={}) {
@@ -74,6 +83,8 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
    const started = performance.now();
    const incoming=new Headers(options.headers);
    const titleCall=incoming.get('x-scrum-internal-purpose')==='session-title';
+   const session=options.sessionId?toolKey(options.sessionId,model.id):null;
+   let toolCount;
    const anonymous=allowAnonymous&&!options.apiKey&&!incoming.has('authorization')&&!incoming.has('cf-aig-authorization');
    const placeholder='scrum-anonymous-local';
    let key, slot, leader=false, admitted=false, first=false, done=false, extendedPayload=false;
@@ -94,6 +105,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
     maxTokens:Math.min(options.maxTokens??model.maxTokens,model.maxTokens),
     onPayload:async (original, selected) => {
      const payload = await options.onPayload?.(original, selected) ?? original;
+     if(!titleCall&&Array.isArray(payload.tools))toolCount=payload.tools.length;
      const prefix = [];
      for(const message of payload.messages ?? []) {
       if(!['system','developer'].includes(message.role)) {
@@ -109,7 +121,17 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      slot=slots>2&&!auxiliary?Number.parseInt(key.slice(0,8),16)%slots:slots===1?0:undefined;
      const blocked = () => warming.has(key)||stats.active>=concurrency||occupied.has(slot);
      if(blocked()) stats.waited++;
-     while(blocked()) await waitForChange(changes,signal);
+     let counted=false;
+     while(blocked()) {
+      const behindPrefix=warming.has(key);
+      if(behindPrefix) {
+       if(!counted)stats.singleFlightWaited++;
+       counted=true;
+       stats.singleFlightWaiting++;
+      }
+      try{await waitForChange(changes,signal)}
+      finally{if(behindPrefix)stats.singleFlightWaiting--}
+     }
      signal.throwIfAborted();
      if(slot!==undefined) {
       const previous=slotPrefixes.get(slot);
@@ -137,7 +159,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      if(extendedPayload&&extensionsSupported) {
       headers.set('x-session-affinity',key);
       headers.set('x-scrum-prefix',key);
-      if(options.sessionId)headers.set('x-scrum-session',createHash('sha256').update(String(options.sessionId)).digest('hex'));
+      if(session)headers.set('x-scrum-session',session);
       if(slot!==undefined) headers.set('x-scrum-slot',String(slot));
      }
      const send=options.fetch??globalThis.fetch;
@@ -173,6 +195,12 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
        }
        if(event.type==='done') {
         done=true;
+        // Count the actual post-ACL catalog only for a finished, tool-bearing turn.
+        if(session&&toolCount!==undefined){
+         toolCounts.delete(session);
+         if(toolCounts.size>=128)toolCounts.delete(toolCounts.keys().next().value);
+         toolCounts.set(session,toolCount);
+        }
         const usage=event.message?.usage;
         stats.cachedTokens+=usage?.cacheRead||0;
         stats.promptTokens+=(usage?.input||0)+(usage?.cacheRead||0);
@@ -197,6 +225,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
  return {
   stream:(...args)=>stream('stream',...args),
   streamSimple:(...args)=>stream('streamSimple',...args),
-  metrics:()=>({...stats}),
+  lastToolCount:(sessionId,model)=>sessionId?toolCounts.get(toolKey(sessionId,model))??null:null,
+  metrics:()=>({...stats,extensionsSupported}),
  };
 }

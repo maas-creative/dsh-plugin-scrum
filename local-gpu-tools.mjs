@@ -46,15 +46,19 @@ export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Obj
   if(agent?.session===session&&agent.status==='running')refresh(agent,'running',event.data);
  });
  ctx.on('agent/disposed',({agent})=>release(agent));
+ function setMode(agent,mode) {
+  if(!agent||!['compact','expanded'].includes(mode)||agent.status==='running')
+   throw Error('Use /scrum-local-tools compact or expanded while idle.');
+  if(mode==='expanded')expanded.add(agent);else expanded.delete(agent);
+  return mode;
+ }
  ctx.commands?.register({
   name:'scrum-local-tools',
   description:'Select compact or expanded local tool catalog for subsequent turns.',
   handler:({agent,rawInput})=>{
-   const mode=rawInput?.trim();
-   if(!agent||!['compact','expanded'].includes(mode)||agent.status==='running')
-    return {kind:'error',text:'Use /scrum-local-tools compact or expanded while idle.'};
-   if(mode==='expanded')expanded.add(agent);else expanded.delete(agent);
-   return {kind:'success',text:'Local tool catalog: '+mode};
+   try{return {kind:'success',text:'Local tool catalog: '+setMode(agent,rawInput?.trim())}}
+   catch(error){return {kind:'error',text:error.message}}
   },
  });
+ return {modeFor:agent=>expanded.has(agent)?'expanded':'compact',setMode};
 }

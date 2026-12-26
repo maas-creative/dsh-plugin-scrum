@@ -1,5 +1,6 @@
 import {registerAutomaticLocalGpu} from './automatic-local-gpu.mjs';
 import {registerLocalGpuToolCatalog} from './local-gpu-tools.mjs';
+import {createScrumLocalStatus} from './scrum-local-status.mjs';
 import {registerScrumUi} from './scrum-ui-host.mjs';
 import {registerScrumPanel} from './scrum-panel.mjs';
 import {registerDeliveryAuthorization} from './delivery-authorization.mjs';
@@ -50,10 +51,11 @@ export async function apply(ctx,config={}){
  if(config.standalone===undefined&&!config.runtime&&!config.socket&&!process.env.DSH_SCRUM_SOCKET&&ctx.agents&&ctx.sessions&&ctx.sessionPersistence&&ctx.effect)config={...config,standalone:true};
  if(ctx.llm?.registerAdapter&&ctx.llm?.registerConfigurableProviders)await registerOpenGateway(ctx,{config:config.providerConfig||{}});
  const manual=config.localGpu?.providers||{};
- if(Object.keys(manual).length)await registerLocalGpuGateway(ctx,config.localGpu);
+ const manualGateway=Object.keys(manual).length?await registerLocalGpuGateway(ctx,config.localGpu):null;
  const automatic=registerAutomaticLocalGpu(ctx,config.localOptimization===false?false:{...config.localOptimization,manualProviders:Object.keys(manual)});
- if(automatic||Object.keys(manual).length)registerLocalGpuToolCatalog(ctx,{
-  isLocal:(provider,model)=>Object.hasOwn(manual,provider??'')||Boolean(automatic?.(provider,model)),
+ const isLocal=(provider,model)=>Object.hasOwn(manual,provider??'')||Boolean(automatic?.(provider,model));
+ const localTools=(automatic||manualGateway)&&registerLocalGpuToolCatalog(ctx,{
+  isLocal,
   toolCatalog:config.localOptimization?.toolCatalog??config.localGpu?.toolCatalog,
  });
  registerScrumSkills(ctx);
@@ -62,7 +64,7 @@ export async function apply(ctx,config={}){
  if(ctx.tools&&typeof ctx.on==='function')registerGitAttribution(ctx);
  if(ctx.systemPrompt&&ctx.tools&&typeof ctx.on==='function')registerRoleContext(ctx,{coordinator:Boolean(config.runtime||config.socket||config.standalone||process.env.DSH_SCRUM_SOCKET)});
  if(ctx.tools&&ctx.skills?.list&&typeof ctx.on==='function')registerUsageReminders(ctx);
- if(config.standalone){if(config.runtime||config.socket||process.env.DSH_SCRUM_SOCKET)throw Error('Standalone and external Scrum runtime cannot both own the ledger');const {createStandaloneRuntime,registerStandaloneTools}=await import('./standalone.mjs');const runtime=await createStandaloneRuntime(ctx,typeof config.standalone==='object'?config.standalone:{});runtime.localParentAgent=id=>{const agent=ctx.agents.get(id),route=agent?.model?.current?.();return automatic?.(route?.provider,route?.model)?agent:undefined;};config={...config,runtime};await registerStandaloneTools(ctx,runtime);if(config.relay){const {registerRelayCommands}=await import('./relay-transport.mjs');await registerRelayCommands(ctx,runtime,config.relay)}ctx.effect(()=>()=>runtime.standalone.close())}
+ if(config.standalone){if(config.runtime||config.socket||process.env.DSH_SCRUM_SOCKET)throw Error('Standalone and external Scrum runtime cannot both own the ledger');const {createStandaloneRuntime,registerStandaloneTools}=await import('./standalone.mjs');const runtime=await createStandaloneRuntime(ctx,typeof config.standalone==='object'?config.standalone:{});runtime.localParentAgent=id=>{const agent=ctx.agents.get(id),route=agent?.model?.current?.();return isLocal(route?.provider,route?.model)?agent:undefined;};config={...config,runtime};await registerStandaloneTools(ctx,runtime);if(config.relay){const {registerRelayCommands}=await import('./relay-transport.mjs');await registerRelayCommands(ctx,runtime,config.relay)}ctx.effect(()=>()=>runtime.standalone.close())}
  if(!config.standalone&&config.runtime?.s?.executionOnly){const {registerStandaloneTools}=await import('./standalone.mjs');await registerStandaloneTools(ctx,config.runtime)}
  if(ctx.fs&&ctx.sessionPersistence){const {registerNativeTools}=await import('./native-tools.mjs');await registerNativeTools(ctx);registerLookAt(ctx,{audio:config.audio});if(ctx.agents&&ctx.sessions&&ctx.effect)registerSideConversations(ctx);registerWebTools(ctx);await registerXSearch(ctx,config.xSearch);registerTodos(ctx);registerOperationTools(ctx);await registerMcp(ctx);await registerOAuthSetup(ctx);}
  if(config.runtime)registerDeliveryAuthorization(ctx,config.runtime);
@@ -77,8 +79,9 @@ export async function apply(ctx,config={}){
  const adapter=config.adapter;
  const socket=config.socket||process.env.DSH_SCRUM_SOCKET,token=config.token||process.env.DSH_SCRUM_TOKEN;
  const remote=config.runtime?(method,args={},parentSession)=>config.runtime.handle({method,args,parentSession}):socket&&token?(method,args={},parentSession)=>request(socket,token,method,args,parentSession||process.env.DSH_SESSION_ID):null;
- registerScrumPanel(ctx,remote);
- if(Reflect.has(ctx,'root')&&ctx.root?.reflect)registerScrumUi(ctx,remote,config.runtime);
+ const localStatus=createScrumLocalStatus({automatic,manual:manualGateway,tools:localTools,runtime:config.runtime});
+ registerScrumPanel(ctx,remote,localStatus);
+ if(Reflect.has(ctx,'root')&&ctx.root?.reflect)registerScrumUi(ctx,remote,config.runtime,localStatus);
  registerCliCompatibility(ctx,{...config.lifecycle,remote,runtime:config.runtime});
  if(ctx.fs&&ctx.sessionPersistence){registerContext(ctx,remote,{migrationHomeDir:config.configurationMigration?.homeDir});registerHardTackle(ctx,remote);}
  if(adapter)for(const method of ['snapshot','readState','writeState'])if(typeof adapter[method]!=='function')throw Error('Scrum adapter: '+method+' が必要です');

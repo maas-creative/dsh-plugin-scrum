@@ -5,7 +5,7 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // node_modules/zod/v4/classic/external.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/external.js
   var external_exports = {};
   __export(external_exports, {
     $brand: () => $brand,
@@ -268,7 +268,7 @@
     xor: () => xor
   });
 
-  // node_modules/zod/v4/core/index.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/index.js
   var core_exports2 = {};
   __export(core_exports2, {
     $ZodAny: () => $ZodAny,
@@ -585,7 +585,7 @@
     withParser: () => withParser
   });
 
-  // node_modules/zod/v4/core/util.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/util.js
   var util_exports = {};
   __export(util_exports, {
     BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -813,8 +813,8 @@
   function mergeDefs(...defs) {
     const mergedDescriptors = {};
     for (const def of defs) {
-      const descriptors = Object.getOwnPropertyDescriptors(def);
-      Object.assign(mergedDescriptors, descriptors);
+      const descriptors2 = Object.getOwnPropertyDescriptors(def);
+      Object.assign(mergedDescriptors, descriptors2);
     }
     return Object.defineProperties({}, mergedDescriptors);
   }
@@ -1428,7 +1428,7 @@
     return fn;
   }
 
-  // node_modules/zod/v4/core/core.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/core.js
   var _a;
   var NEVER = /* @__PURE__ */ Object.freeze({
     status: "aborted"
@@ -1550,7 +1550,7 @@
     return globalConfig;
   }
 
-  // node_modules/zod/v4/core/errors.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/errors.js
   function _getMessage() {
     const internals = this._zod;
     internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -1742,7 +1742,7 @@
     return lines.join("\n");
   }
 
-  // node_modules/zod/v4/core/parse.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/parse.js
   function finalizeParams(callee, params) {
     return { callee: params?.callee ?? callee, Err: params?.Err };
   }
@@ -1902,7 +1902,7 @@
   };
   var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-  // node_modules/zod/v4/core/regexes.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/regexes.js
   var regexes_exports = {};
   __export(regexes_exports, {
     anyString: () => anyString,
@@ -2074,7 +2074,7 @@
   var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
   var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-  // node_modules/zod/v4/core/checks.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/checks.js
   var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
     var _a3;
     inst._zod ?? (inst._zod = {});
@@ -2550,7 +2550,7 @@
     };
   });
 
-  // node_modules/zod/v4/core/doc.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/doc.js
   var Doc = class {
     constructor(args = [], closed = {}) {
       this.content = [];
@@ -2591,14 +2591,14 @@ ${content.join("\n")}
     }
   };
 
-  // node_modules/zod/v4/core/versions.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/versions.js
   var version = {
     major: 4,
     minor: 6,
     patch: 5
   };
 
-  // node_modules/zod/v4/core/schemas.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/schemas.js
   var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
     var _a3;
     inst ?? (inst = {});
@@ -5012,7 +5012,7 @@ ${content.join("\n")}
     }
   }
 
-  // node_modules/zod/v4/core/memoizer.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/memoizer.js
   var $ZodCyclicError = class extends Error {
     constructor() {
       super(`Cannot parse a reference cycle that closes through a transform`);
@@ -5289,7 +5289,7 @@ ${content.join("\n")}
     return backEdges !== void 0 && isRef(value) && backEdges.has(value);
   }
 
-  // node_modules/zod/v4/locales/index.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/index.js
   var locales_exports = {};
   __export(locales_exports, {
     ar: () => ar_default,
@@ -5357,7 +5357,7 @@ ${content.join("\n")}
     zhTW: () => zh_TW_default
   });
 
-  // node_modules/zod/v4/locales/ar.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ar.js
   var error = () => {
     const Sizable = {
       string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -5469,7 +5469,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/az.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/az.js
   var error2 = () => {
     const Sizable = {
       string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -5580,7 +5580,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/be.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/be.js
   function getBelarusianPlural(count, one, few, many) {
     const absCount = Math.abs(count);
     const lastDigit = absCount % 10;
@@ -5749,7 +5749,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/bg.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/bg.js
   var error4 = () => {
     const Sizable = {
       string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0430", verb: "\u0434\u0430 \u0441\u044A\u0434\u044A\u0440\u0436\u0430" },
@@ -5875,7 +5875,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/bn.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/bn.js
   var error5 = () => {
     const Sizable = {
       string: { unit: "\u0985\u0995\u09CD\u09B7\u09B0", verb: "\u09A5\u09BE\u0995\u09A4\u09C7 \u09B9\u09AC\u09C7" },
@@ -5989,7 +5989,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ca.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ca.js
   var error6 = () => {
     const Sizable = {
       string: { unit: "car\xE0cters", verb: "contenir" },
@@ -6103,7 +6103,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ckb.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ckb.js
   var error7 = () => {
     const Sizable = {
       string: { unit: "\u067E\u06CC\u062A", verb: "\u0628\u06CE\u062A" },
@@ -6236,7 +6236,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/cs.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/cs.js
   var error8 = () => {
     const Sizable = {
       string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -6353,7 +6353,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/da.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/da.js
   var error9 = () => {
     const Sizable = {
       string: { unit: "tegn", verb: "havde" },
@@ -6474,7 +6474,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/de.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/de.js
   var error10 = () => {
     const Sizable = {
       string: { unit: "Zeichen", verb: "zu haben" },
@@ -6588,7 +6588,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/el.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/el.js
   var error11 = () => {
     const Sizable = {
       string: { unit: "\u03C7\u03B1\u03C1\u03B1\u03BA\u03C4\u03AE\u03C1\u03B5\u03C2", verb: "\u03BD\u03B1 \u03AD\u03C7\u03B5\u03B9" },
@@ -6701,7 +6701,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/en.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/en.js
   var error12 = () => {
     const Sizable = {
       string: { unit: "characters", verb: "to have" },
@@ -6826,7 +6826,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/eo.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/eo.js
   var error13 = () => {
     const Sizable = {
       string: { unit: "karaktrojn", verb: "havi" },
@@ -6941,7 +6941,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/es.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/es.js
   var error14 = () => {
     const Sizable = {
       string: { unit: "caracteres", verb: "tener" },
@@ -7078,7 +7078,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/fa.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/fa.js
   var error15 = () => {
     const Sizable = {
       string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -7198,7 +7198,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/fi.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/fi.js
   var error16 = () => {
     const Sizable = {
       string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -7316,7 +7316,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/fr.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/fr.js
   var error17 = () => {
     const Sizable = {
       string: { unit: "caract\xE8res", verb: "avoir" },
@@ -7446,7 +7446,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/fr-CA.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/fr-CA.js
   var error18 = () => {
     const Sizable = {
       string: { unit: "caract\xE8res", verb: "avoir" },
@@ -7559,7 +7559,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/gu.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/gu.js
   var error19 = () => {
     const Sizable = {
       string: { unit: "\u0A85\u0A95\u0ACD\u0AB7\u0AB0", verb: "\u0AB9\u0ACB\u0AB5\u0ABE \u0A9C\u0ACB\u0A88\u0A8F" },
@@ -7673,7 +7673,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/he.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/he.js
   var error20 = () => {
     const TypeNames = {
       string: { label: "\u05DE\u05D7\u05E8\u05D5\u05D6\u05EA", gender: "f" },
@@ -7875,7 +7875,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/hi.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/hi.js
   var error21 = () => {
     const Sizable = {
       string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F" },
@@ -7987,7 +7987,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/hr.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/hr.js
   var error22 = () => {
     const Sizable = {
       string: { unit: "znakova", verb: "imati" },
@@ -8114,7 +8114,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/hu.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/hu.js
   var error23 = () => {
     const Sizable = {
       string: { unit: "karakter", verb: "legyen" },
@@ -8228,7 +8228,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/hy.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/hy.js
   function getArmenianPlural(count, one, many) {
     return Math.abs(count) === 1 ? one : many;
   }
@@ -8387,7 +8387,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/id.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/id.js
   var error25 = () => {
     const Sizable = {
       string: { unit: "karakter", verb: "memiliki" },
@@ -8499,7 +8499,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/is.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/is.js
   var error26 = () => {
     const Sizable = {
       string: { unit: "stafi", verb: "a\xF0 hafa" },
@@ -8614,7 +8614,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/it.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/it.js
   var error27 = () => {
     const Sizable = {
       string: { unit: "caratteri", verb: "avere" },
@@ -8728,7 +8728,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ja.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ja.js
   var error28 = () => {
     const Sizable = {
       string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -8841,7 +8841,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ka.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ka.js
   var error29 = () => {
     const Sizable = {
       string: { unit: "\u10E1\u10D8\u10DB\u10D1\u10DD\u10DA\u10DD", verb: "\u10E3\u10DC\u10D3\u10D0 \u10E8\u10D4\u10D8\u10EA\u10D0\u10D5\u10D3\u10D4\u10E1" },
@@ -8959,7 +8959,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/km.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/km.js
   var error30 = () => {
     const Sizable = {
       string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -9075,12 +9075,12 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/kh.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/kh.js
   function kh_default() {
     return km_default();
   }
 
-  // node_modules/zod/v4/locales/kn.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/kn.js
   var error31 = () => {
     const Sizable = {
       string: { unit: "\u0C85\u0C95\u0CCD\u0CB7\u0CB0\u0C97\u0CB3\u0CC1", verb: "\u0CB9\u0CCA\u0C82\u0CA6\u0CB2\u0CC1" },
@@ -9196,7 +9196,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ko.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ko.js
   var error32 = () => {
     const Sizable = {
       string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -9313,7 +9313,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/lt.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/lt.js
   var capitalizeFirstCharacter = (text) => {
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
@@ -9521,7 +9521,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/mk.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/mk.js
   var error34 = () => {
     const Sizable = {
       string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -9636,7 +9636,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ms.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ms.js
   var error35 = () => {
     const Sizable = {
       string: { unit: "aksara", verb: "mempunyai" },
@@ -9749,7 +9749,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ne.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ne.js
   var error36 = () => {
     const Sizable = {
       string: { unit: "\u0905\u0915\u094D\u0937\u0930", verb: "\u0939\u0941\u0928\u0941\u092A\u0930\u094D\u091B" },
@@ -9861,7 +9861,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/nl.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/nl.js
   var error37 = () => {
     const Sizable = {
       string: { unit: "tekens", verb: "heeft" },
@@ -9977,7 +9977,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/nn.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/nn.js
   var error38 = () => {
     const Sizable = {
       string: { unit: "teikn", verb: "\xE5 ha" },
@@ -10091,7 +10091,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/no.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/no.js
   var error39 = () => {
     const Sizable = {
       string: { unit: "tegn", verb: "\xE5 ha" },
@@ -10205,7 +10205,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ota.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ota.js
   var error40 = () => {
     const Sizable = {
       string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -10320,7 +10320,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ps.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ps.js
   var error41 = () => {
     const Sizable = {
       string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -10440,7 +10440,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/pl.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/pl.js
   var error42 = () => {
     const Sizable = {
       string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -10555,7 +10555,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/pt.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/pt.js
   var error43 = () => {
     const Sizable = {
       string: { unit: "caracteres" },
@@ -10699,7 +10699,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/pt-BR.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/pt-BR.js
   var error44 = () => {
     const Sizable = {
       string: { unit: "caracteres" },
@@ -10844,7 +10844,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ro.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ro.js
   var error45 = () => {
     const Sizable = {
       string: { unit: "caractere", verb: "s\u0103 aib\u0103" },
@@ -10967,7 +10967,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ru.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ru.js
   function getRussianPlural(count, one, few, many) {
     const absCount = Math.abs(count);
     const lastDigit = absCount % 10;
@@ -11136,7 +11136,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/sk.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/sk.js
   var error47 = () => {
     const Sizable = {
       string: { unit: "znakov", verb: "ma\u0165" },
@@ -11253,7 +11253,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/sl.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/sl.js
   var error48 = () => {
     const Sizable = {
       string: { unit: "znakov", verb: "imeti" },
@@ -11368,7 +11368,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/sv.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/sv.js
   var error49 = () => {
     const Sizable = {
       string: { unit: "tecken", verb: "att ha" },
@@ -11484,7 +11484,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ta.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ta.js
   var error50 = () => {
     const Sizable = {
       string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -11600,7 +11600,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/tg.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/tg.js
   var error51 = () => {
     const Sizable = {
       string: { unit: "\u0430\u043B\u043E\u043C\u0430\u0442", verb: "\u0434\u043E\u0448\u0442\u0430 \u0431\u043E\u0448\u0430\u0434" },
@@ -11717,7 +11717,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/th.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/th.js
   var error52 = () => {
     const Sizable = {
       string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -11833,7 +11833,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/tk.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/tk.js
   var error53 = () => {
     const Sizable = {
       string: { unit: "simwol", verb: "bolmaly" },
@@ -11941,7 +11941,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/tr.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/tr.js
   var error54 = () => {
     const Sizable = {
       string: { unit: "karakter", verb: "olmal\u0131" },
@@ -12052,7 +12052,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/uk.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/uk.js
   var error55 = () => {
     const Sizable = {
       string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -12166,12 +12166,12 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/ua.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ua.js
   function ua_default() {
     return uk_default();
   }
 
-  // node_modules/zod/v4/locales/ur.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/ur.js
   var error56 = () => {
     const Sizable = {
       string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -12287,7 +12287,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/uz.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/uz.js
   var error57 = () => {
     const Sizable = {
       string: { unit: "belgi", verb: "bo\u2018lishi kerak" },
@@ -12401,7 +12401,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/vi.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/vi.js
   var error58 = () => {
     const Sizable = {
       string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -12515,7 +12515,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/zh-CN.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/zh-CN.js
   var error59 = () => {
     const Sizable = {
       string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -12630,7 +12630,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/zh-TW.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/zh-TW.js
   var error60 = () => {
     const Sizable = {
       string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -12743,7 +12743,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/locales/yo.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/locales/yo.js
   var error61 = () => {
     const Sizable = {
       string: { unit: "\xE0mi", verb: "n\xED" },
@@ -12856,7 +12856,7 @@ ${content.join("\n")}
     };
   }
 
-  // node_modules/zod/v4/core/registries.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/registries.js
   var _a2;
   var $output = /* @__PURE__ */ Symbol("ZodOutput");
   var $input = /* @__PURE__ */ Symbol("ZodInput");
@@ -12906,7 +12906,7 @@ ${content.join("\n")}
   (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
   var globalRegistry = globalThis.__zod_globalRegistry;
 
-  // node_modules/zod/v4/core/compile.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/compile.js
   var INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
   var FALLBACK_FLAG = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
   var ZodCompileAsyncError = class extends Error {
@@ -14508,7 +14508,7 @@ ${code}
     return accessor;
   }
 
-  // node_modules/zod/v4/core/api.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/api.js
   function snapshotChecks(def) {
     if (def.checks)
       def.checks = [...def.checks];
@@ -15512,7 +15512,7 @@ ${code}
     const _String = Classes.String ?? $ZodString;
     const stringSchema = new _String({ type: "string", error: params.error });
     const booleanSchema = new _Boolean({ type: "boolean", error: params.error });
-    const codec2 = new _Codec({
+    const codec3 = new _Codec({
       type: "pipe",
       in: stringSchema,
       out: booleanSchema,
@@ -15530,7 +15530,7 @@ ${code}
             expected: "stringbool",
             values: [...truthySet, ...falsySet],
             input: payload.value,
-            inst: codec2,
+            inst: codec3,
             continue: false
           });
           return {};
@@ -15545,10 +15545,10 @@ ${code}
       }),
       error: params.error
     });
-    codec2._zod.bag.truthy = truthyArray;
-    codec2._zod.bag.falsy = falsyArray;
-    codec2._zod.bag.case = params.case ?? "insensitive";
-    return codec2;
+    codec3._zod.bag.truthy = truthyArray;
+    codec3._zod.bag.falsy = falsyArray;
+    codec3._zod.bag.case = params.case ?? "insensitive";
+    return codec3;
   }
   // @__NO_SIDE_EFFECTS__
   function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
@@ -15567,7 +15567,7 @@ ${code}
     return inst;
   }
 
-  // node_modules/zod/v4/core/to-json-schema.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/to-json-schema.js
   function assignProps(target, ...sources) {
     for (const source of sources) {
       for (const key of Reflect.ownKeys(source)) {
@@ -16097,7 +16097,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, schema);
   };
 
-  // node_modules/zod/v4/core/json-schema-processors.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/json-schema-processors.js
   var narrowMin = (agg, key, value) => {
     if (agg[key] === void 0 || value > agg[key])
       agg[key] = value;
@@ -16845,7 +16845,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return finalize(ctx, input2);
   }
 
-  // node_modules/zod/v4/core/json-schema-generator.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/json-schema-generator.js
   var JSONSchemaGenerator = class {
     /** @deprecated Access via ctx instead */
     get metadataRegistry() {
@@ -16923,10 +16923,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   };
 
-  // node_modules/zod/v4/core/json-schema.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/json-schema.js
   var json_schema_exports = {};
 
-  // node_modules/zod/v4/classic/schemas.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/schemas.js
   var schemas_exports2 = {};
   __export(schemas_exports2, {
     ZodAny: () => ZodAny,
@@ -17107,7 +17107,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     xor: () => xor
   });
 
-  // node_modules/zod/v4/classic/checks.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/checks.js
   var checks_exports2 = {};
   __export(checks_exports2, {
     endsWith: () => _endsWith,
@@ -17142,7 +17142,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uppercase: () => _uppercase
   });
 
-  // node_modules/zod/v4/classic/errors.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/errors.js
   var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
   function _lazyMethod(proto, key, make) {
     Object.defineProperty(proto, key, {
@@ -17188,7 +17188,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     Parent: Error
   });
 
-  // node_modules/zod/v4/classic/parse.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/parse.js
   var parse2 = /* @__PURE__ */ _parse(ZodRealError);
   var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
   var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -17202,7 +17202,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
   var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-  // node_modules/zod/v4/classic/schemas.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/schemas.js
   function _ensureDefaultLocale() {
     if (!globalConfig.localeError)
       config(en_default());
@@ -18521,8 +18521,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       reverseTransform: params.encode
     });
   }
-  function invertCodec(codec2) {
-    const def = codec2._zod.def;
+  function invertCodec(codec3) {
+    const def = codec3._zod.def;
     return new ZodCodec({
       type: "pipe",
       in: def.out,
@@ -18667,7 +18667,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
   }
 
-  // node_modules/zod/v4/classic/compat.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/compat.js
   var ZodIssueCode = {
     invalid_type: "invalid_type",
     too_big: "too_big",
@@ -18693,7 +18693,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
   })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-  // node_modules/zod/v4/classic/iso.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/iso.js
   var iso_exports = {};
   __export(iso_exports, {
     ZodISODate: () => ZodISODate,
@@ -18718,7 +18718,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return _isoDuration(ZodISODuration, params);
   }
 
-  // node_modules/zod/v4/classic/from-json-schema.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/from-json-schema.js
   var z = {
     ...schemas_exports2,
     ...checks_exports2,
@@ -19451,7 +19451,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return convertSchema(normalized, ctx);
   }
 
-  // node_modules/zod/v4/core/visit.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/core/visit.js
   var RESOLVING = /* @__PURE__ */ Symbol("z.visit/resolving");
   function visit(schema, fnOrHandlers) {
     const fn = typeof fnOrHandlers === "function" ? fnOrHandlers : (node2, rewritten) => {
@@ -19606,7 +19606,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return run(schema);
   }
 
-  // node_modules/zod/v4/classic/deep-partial.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/deep-partial.js
   function deepPartial(schema) {
     return visit(schema, {
       object: (s) => s.partial(),
@@ -19618,7 +19618,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
   }
 
-  // node_modules/zod/v4/classic/in-out.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/in-out.js
   function withChecks(side, checks) {
     if (!checks?.length)
       return side;
@@ -19648,7 +19648,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     });
   }
 
-  // node_modules/zod/v4/classic/coerce.js
+  // ../../Obsidian/MaaS_Creative/Projects/Scrum/node_modules/zod/v4/classic/coerce.js
   var coerce_exports = {};
   __export(coerce_exports, {
     bigint: () => bigint3,
@@ -19673,188 +19673,817 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return _coercedDate(ZodDate, params);
   }
 
-  // client-source.js
-  window.__ModuleLoader__.load({ id: "dsh-plugin-scrum", factory(require2) {
-    const React = require2("react"), h = React.createElement;
-    const ns = "scrum.ui", tabId = "dsh-plugin-scrum.monitor";
-    const ja = { connecting: "Scrum \u63A5\u7D9A\u4E2D\u2026", connected: "Scrum \u63A5\u7D9A\u6E08\u307F", disconnected: "Scrum \u672A\u63A5\u7D9A", error: "Scrum \u63A5\u7D9A\u30A8\u30E9\u30FC", on: "hdt \u6709\u52B9", off: "hdt \u505C\u6B62", enable: "hdt \u3092\u6709\u52B9\u5316", stop: "hdt \u3092\u505C\u6B62", resume: "\u518D\u958B", open: "\u62C5\u5F53\u4E00\u89A7", title: "Scrum", loading: "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026", workers: "\u62C5\u5F53\u306E\u4F5C\u696D", details: "\u7D50\u679C\u30FB\u6210\u679C\u7269\u3092\u8868\u793A", none: "\u62C5\u5F53\u306F\u307E\u3060\u3044\u307E\u305B\u3093", noGoal: "\u76EE\u6A19\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044", goal: "\u4ECA\u56DE\u306E\u76EE\u6A19", normal: "\u901A\u5E38\u30E2\u30FC\u30C9", phase: "\u5B9F\u884C\u72B6\u614B", role: "\u5F79\u5272", model: "\u30E2\u30C7\u30EB", reason: "\u5F85\u6A5F\u30FB\u5931\u6557\u306E\u7406\u7531", artifact: "\u6210\u679C\u7269", result: "\u7D50\u679C", verification: "\u6210\u679C\u7269\u306E\u78BA\u8A8D", settings: "\u62C5\u5F53\u30E2\u30C7\u30EB\u306E\u8A2D\u5B9A", default: "\u5171\u901A\u306E\u30E2\u30C7\u30EB", save: "\u4FDD\u5B58", reset: "\u5171\u901A\u8A2D\u5B9A\u306B\u623B\u3059", saved: "\u4FDD\u5B58\u3057\u307E\u3057\u305F", reasoning: "\u63A8\u8AD6\u5F37\u5EA6", auto: "\u81EA\u52D5", future: "\u5909\u66F4\u306F\u6B21\u306B\u8D77\u52D5\u3059\u308B\u62C5\u5F53\u3078\u9069\u7528\u3055\u308C\u307E\u3059", readonly: "\u63A5\u7D9A\u5148\u30DB\u30B9\u30C8\u3067\u30E2\u30C7\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044", reload: "\u518D\u63A5\u7D9A", settingsSummary: "Scrum\u306E\u62C5\u5F53\u5F79\u5272\u3068\u30E2\u30C7\u30EB\u3092\u8A2D\u5B9A\u3057\u307E\u3059", unknown: "\u72B6\u614B\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093", done: "\u78BA\u8A8D\u6E08\u307F", unverified: "\u672A\u78BA\u8A8D" };
-    const en = { connecting: "Connecting Scrum\u2026", connected: "Scrum connected", disconnected: "Scrum disconnected", error: "Scrum connection error", on: "hdt enabled", off: "hdt stopped", enable: "Enable hdt", stop: "Stop hdt", resume: "Resume", open: "Workers", title: "Scrum", loading: "Loading\u2026", workers: "Worker activity", details: "View result and artifact", none: "No workers yet", noGoal: "Enter a goal to begin work", goal: "Goal", normal: "Normal mode", phase: "Execution state", role: "Role", model: "Model", reason: "Waiting / failure reason", artifact: "Artifact", result: "Result", verification: "Artifact review", settings: "Worker models", default: "Shared default", save: "Save", reset: "Use shared default", reasoning: "Reasoning", auto: "Auto", future: "Changes apply to new workers", readonly: "Configure models on the connected host", reload: "Reconnect", settingsSummary: "Configure Scrum roles and models", unknown: "State unavailable", done: "Verified", unverified: "Unverified" };
-    const codec2 = { mode: "strict", create: () => external_exports.unknown(), typeSymbol: "dsh-plugin-scrum#json" };
-    const parameter = (name, lookup) => ({ name, wire: lookup ? "agentId" : name, source: lookup ? "lookup" : "json", ...lookup ? { lookup: "agent" } : {}, codec: { mode: "strict", create: () => name === "body" ? external_exports.object({ role: external_exports.string(), reset: external_exports.boolean(), model: external_exports.unknown() }).strict() : external_exports.string(), typeSymbol: "dsh-plugin-scrum#" + name } });
-    const descriptors = [["snapshot", [parameter("agent", true)]], ["action", [parameter("agent", true), parameter("verb")]], ["settings", []], ["saveModel", [parameter("body")]]].map(([method, parameters]) => ({ id: "dsh-plugin-scrum#scrumUi/" + method, service: "scrumUi", namespace: "scrumUi", method, invocation: { kind: "direct" }, ...parameters.some((p) => p.lookup) ? { scope: { context: "agent", wire: "agentId" } } : {}, parameters, result: codec2 }));
-    const styles = h("style", null, `.scrum-ui{--scrum-border:color-mix(in srgb,currentColor 15%,transparent);--scrum-muted:color-mix(in srgb,currentColor 65%,transparent);font:inherit;color:inherit}.scrum-ui button,.scrum-ui select{font:inherit;font-size:12px;color:inherit;background:transparent;border:1px solid var(--scrum-border);border-radius:8px;padding:6px 10px;cursor:pointer}.scrum-ui button:hover{background:color-mix(in srgb,currentColor 5%,transparent)}.scrum-ui button:disabled{opacity:.5;cursor:default}.scrum-ui button:focus-visible,.scrum-ui select:focus-visible,.scrum-ui summary:focus-visible{outline:2px solid #406ddd;outline-offset:3px}.scrum-ui-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.scrum-ui-badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;border:1px solid var(--scrum-border);border-radius:999px;padding:4px 8px}.scrum-ui-dot{width:6px;height:6px;border-radius:50%;background:#858b96}.scrum-ui-dot.on{background:#278650}.scrum-ui-dot.error{background:#c14539}.scrum-ui-monitor{padding:20px;overflow:auto;height:100%;box-sizing:border-box}.scrum-ui-card{border:1px solid var(--scrum-border);border-radius:12px;padding:16px;margin:12px 0}.scrum-ui-card dl{margin:12px 0;display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;font-size:12px}.scrum-ui-card dt{color:var(--scrum-muted)}.scrum-ui-card dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.6}.scrum-ui-card summary{font-size:12px;cursor:pointer;padding:10px 0 0}.scrum-ui-card details{border-top:1px solid var(--scrum-border);margin-top:14px}.scrum-ui-worker-title{font-size:14px;line-height:1.5;margin:0;flex:1;min-width:120px}.scrum-ui-meta{color:var(--scrum-muted);font-size:12px;line-height:1.6;overflow-wrap:anywhere;margin:8px 0}.scrum-ui-reason{font-size:12px;line-height:1.6;border-left:3px solid #c78a38;padding:8px 12px;background:color-mix(in srgb,#c78a38 8%,transparent);overflow-wrap:anywhere;white-space:pre-wrap}.scrum-ui-settings{max-width:640px;padding:8px 0}.scrum-ui-settings label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.scrum-ui-settings select{max-width:100%}.scrum-ui-error{color:#b63b31;font-size:13px;overflow-wrap:anywhere}.scrum-ui-panel-title{font-weight:600;font-size:16px;margin:0}.scrum-ui-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.scrum-ui-goal{padding-bottom:16px;border-bottom:1px solid var(--scrum-border);margin-bottom:18px}.scrum-ui-goal p{font-size:13px;line-height:1.6;margin:8px 0}.scrum-ui-stop{border-color:color-mix(in srgb,#c14539 55%,transparent)!important}`);
-    return { inject: ["slots", "remote", "locale", "sidebarRight", "sidebarRightTabs"], async apply(ctx) {
+  // client-session.mjs
+  function createSessionStore(id, remote) {
+    let value = { state: null, busy: false, error: null, actionError: null };
+    let epoch = 0, poll = null, timer, closed = false;
+    const listeners = /* @__PURE__ */ new Set();
+    const publish = (patch) => {
+      value = { ...value, ...patch };
+      for (const notify of listeners) notify();
+    };
+    function checked(reply) {
+      if (!reply?.ok) throw Error(reply?.error?.message || "Scrum request failed");
+      if (reply.value?.sessionId !== id) throw Error("Session state mismatch");
+      return reply.value;
+    }
+    async function refresh({ force = false } = {}) {
+      if (closed || value.busy || !force && poll !== null) return;
+      const revision = ++epoch;
+      poll = revision;
       try {
-        ctx.effect(() => ctx.locale.register(ns, { ja, en, zh: en }));
-        const unmount = await ctx.remote.$mount({ package: "dsh-plugin-scrum", descriptors });
-        ctx.effect(() => unmount);
-        ctx.inject(["remote.scrumUi"], (ctx2) => {
-          const stores = /* @__PURE__ */ new Map();
-          let closed = false;
-          function storeFor(id) {
-            if (stores.has(id)) return stores.get(id);
-            let value = { state: null, error: null, busy: false }, timer, epoch = 0, inflight = false;
-            const listeners = /* @__PURE__ */ new Set(), publish = (update) => {
-              value = { ...value, ...update };
-              for (const listener of listeners) listener();
-            };
-            const refresh = async () => {
-              if (closed || inflight || value.busy) return;
-              const revision = epoch;
-              inflight = true;
-              try {
-                const r = await ctx2.remote.scrumUi.snapshot(id);
-                if (revision !== epoch || closed) return;
-                if (!r.ok) throw Error(r.error?.message || "Scrum query failed");
-                if (r.value.sessionId !== id) throw Error("Session state mismatch");
-                publish({ state: r.value, error: null });
-              } catch (error62) {
-                if (revision === epoch && !closed) publish({ error: error62.message });
-              } finally {
-                inflight = false;
-              }
-            };
-            const store = { getSnapshot: () => value, subscribe: (listener) => {
-              listeners.add(listener);
-              if (listeners.size === 1) {
-                refresh();
-                timer = setInterval(refresh, 1500);
-              }
-              return () => {
-                listeners.delete(listener);
-                if (!listeners.size) {
-                  clearInterval(timer);
-                  epoch++;
-                }
-              };
-            }, refresh, action: async (verb) => {
-              if (value.busy || closed) return;
-              publish({ busy: true });
-              const revision = epoch;
-              try {
-                const r = await ctx2.remote.scrumUi.action(id, verb);
-                if (!r.ok) throw Error(r.error?.message || "Scrum action failed");
-                if (r.value.sessionId !== id) throw Error("Session state mismatch");
-                if (revision === epoch && !closed) publish({ state: r.value, error: null });
-              } catch (error62) {
-                if (revision === epoch && !closed) publish({ error: error62.message });
-              } finally {
-                if (!closed) publish({ busy: false });
-              }
-            }, dispose: () => {
-              clearInterval(timer);
-              epoch++;
-              listeners.clear();
-            } };
-            stores.set(id, store);
-            return store;
-          }
-          ctx2.effect(() => () => {
-            closed = true;
-            for (const store of stores.values()) store.dispose();
-            stores.clear();
-          });
-          function useState(id) {
-            const store = React.useMemo(() => storeFor(id), [id]);
-            return { ...React.useSyncExternalStore(store.subscribe, store.getSnapshot), store };
-          }
-          function badge(text, on, error62) {
-            return h("span", { className: "scrum-ui-badge" }, h("span", { className: "scrum-ui-dot" + (error62 ? " error" : on ? " on" : "") }), text);
-          }
-          function Header({ sessionId, t }) {
-            const { state, error: error62 } = useState(sessionId);
-            return h("div", { className: "scrum-ui scrum-ui-bar", "aria-live": "polite", "data-testid": "scrum-status" }, styles, badge(t(error62 ? "error" : !state ? "connecting" : state.connected ? "connected" : "disconnected"), state?.connected && !error62, !!error62), state && !error62 && badge(t(state.active ? "on" : "off"), state.active), h(Controls, { sessionId, t }), h("button", { type: "button", onClick: () => ctx2.sidebarRight.openTabIn(sessionId, "scrum") }, t("open")));
-          }
-          function Controls({ sessionId, t }) {
-            const { state, error: error62, busy, store } = useState(sessionId);
-            return h("div", { className: "scrum-ui", "data-testid": "scrum-controls" }, h("div", { className: "scrum-ui-bar", style: { padding: 0 } }, h("button", { type: "button", className: state?.active ? "scrum-ui-stop" : "", disabled: busy || !state?.connected || !!error62, onClick: () => store.action(state.active ? "stop" : "enable") }, t(state?.active ? "stop" : "enable")), state?.phase === "stopped" && h("button", { type: "button", disabled: busy || !!error62, onClick: () => store.action("resume") }, t("resume")), error62 && h("button", { type: "button", onClick: store.refresh }, t("reload"))), error62 && h("div", { role: "alert", className: "scrum-ui-error" }, error62));
-          }
-          const display = (value) => typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
-          function WorkerCard({ a, t }) {
-            const reason = a.error || a.waitReason || a.waitingFor;
-            return h("article", { className: "scrum-ui-card" }, h("div", { className: "scrum-ui-bar" }, h("h3", { className: "scrum-ui-worker-title" }, a.title || a.taskId || a.id), badge(a.status || "idle", a.status === "running", !!a.error)), h("p", { className: "scrum-ui-meta" }, [a.role, a.model && [a.model.provider, a.model.model, a.model.reasoningEffort].filter(Boolean).join(" / ")].filter(Boolean).join(" \xB7 ")), reason && h("p", { className: "scrum-ui-reason" }, display(reason)), h("p", { className: "scrum-ui-meta" }, t("verification") + ": " + (a.verification ? display(a.verification) : t("unverified"))), (a.result || a.artifact) && h("details", null, h("summary", null, t("details")), h("dl", null, ...[["result", a.result], ["artifact", a.artifact]].filter(([, v]) => v).flatMap(([k, v]) => [h("dt", { key: k + "label" }, t(k)), h("dd", { key: k }, display(v))]))));
-          }
-          function Monitor({ sessionId, t }) {
-            const { state, error: error62, store } = useState(sessionId), [showSettings, setShowSettings] = React.useState(false);
-            return h("section", { className: "scrum-ui scrum-ui-monitor", "data-testid": "scrum-monitor" }, styles, h("div", { className: "scrum-ui-panel-heading" }, h("h2", { className: "scrum-ui-panel-title" }, t("workers") + (state ? " \xB7 " + (state.assignments || []).length : "")), h("button", { type: "button", "aria-expanded": showSettings, onClick: () => setShowSettings(!showSettings) }, t("settings"))), showSettings && h(Settings, { t, view: "page" }), error62 && h("div", { role: "alert", className: "scrum-ui-error" }, error62, h("button", { type: "button", onClick: store.refresh }, t("reload"))), state && h("div", { className: "scrum-ui-goal" }, h("small", { className: "scrum-ui-meta" }, t("goal")), h("p", null, state.goal || t(state.active ? "noGoal" : "normal")), h("small", { className: "scrum-ui-meta" }, t("phase") + ": " + (state.phase || "idle"))), !state && !error62 && h("p", null, t("loading")), state && !(state.assignments || []).length && h("p", { className: "scrum-ui-meta" }, t("none")), (state?.assignments || []).map((a) => h(WorkerCard, { key: a.id, a, t })));
-          }
-          function Settings({ t, view }) {
-            const [config2, setConfig] = React.useState(null), [error62, setError] = React.useState(""), [busy, setBusy] = React.useState(false), [saved, setSaved] = React.useState(false);
-            React.useEffect(() => {
-              if (view === "summary") return;
-              let alive = true;
-              ctx2.remote.scrumUi.settings().then((r) => {
-                if (!alive) return;
-                if (r.ok) setConfig(r.value);
-                else setError(r.error?.message || "Settings unavailable");
-              }).catch((e) => alive && setError(e.message));
-              return () => {
-                alive = false;
-              };
-            }, [view]);
-            if (view === "summary") return h("span", null, t("settingsSummary"));
-            const update = async (role, selected, reasoningEffort, reset = false) => {
-              setBusy(true);
-              setError("");
-              setSaved(false);
-              try {
-                const [provider, model] = JSON.parse(selected || "[]");
-                const r = await ctx2.remote.scrumUi.saveModel({ role, reset, model: reset ? null : { provider, model, reasoningEffort: reasoningEffort || "low" } });
-                if (!r.ok) throw Error(r.error?.message || "Save failed");
-                setConfig(r.value);
-                setSaved(true);
-              } catch (e) {
-                setError(e.message);
-              } finally {
-                setBusy(false);
-              }
-            };
-            const models = (config2?.catalog || []).flatMap((p) => p.models.map((m) => ({ provider: p.provider, id: m.id, value: JSON.stringify([p.provider, m.id]), label: p.provider + " / " + (m.name || m.id), reasoningEfforts: m.reasoningEfforts || [] })));
-            const modelFor = (selected) => models.find((m) => m.provider === selected?.provider && m.id === selected?.model);
-            const effortsFor = (selected) => modelFor(selected)?.reasoningEfforts?.length ? modelFor(selected).reasoningEfforts : ["low"];
-            const rows = config2 ? ["", ...config2.roles].map((role) => {
-              const selected = config2.models.roles?.[role] || config2.models.default;
-              const value = selected ? JSON.stringify([selected.provider, selected.model]) : "";
-              const efforts = effortsFor(selected);
-              const effort = efforts.includes(selected?.reasoningEffort) ? selected.reasoningEffort : efforts[0];
-              const next = (event) => {
-                const model = models.find((item) => item.value === event.target.value);
-                update(role, event.target.value, model?.reasoningEfforts?.[0] || "low");
-              };
-              return h(
-                "div",
-                { key: role || "default", className: "scrum-ui-settings-row" },
-                h(
-                  "label",
-                  null,
-                  h("span", { style: { minWidth: 100 } }, role || t("default")),
-                  h(
-                    "select",
-                    { "aria-label": (role || t("default")) + " " + t("model"), value, disabled: busy || !config2.writable, onChange: next },
-                    !models.some((m) => m.value === value) && h("option", { value }, selected ? [selected.provider, selected.model].join(" / ") : t("unknown")),
-                    ...models.map((m) => h("option", { key: m.value, value: m.value }, m.label))
-                  ),
-                  h(
-                    "select",
-                    { "aria-label": (role || t("default")) + " " + t("reasoning"), value: effort, disabled: busy || !config2.writable, onChange: (e) => update(role, value, e.target.value) },
-                    ...efforts.map((level) => h("option", { key: level, value: level }, level))
-                  ),
-                  role && config2.models.roles?.[role] && h("button", { type: "button", disabled: busy, onClick: () => update(role, null, null, true) }, t("reset"))
-                )
-              );
-            }) : [];
-            return h("section", { className: "scrum-ui scrum-ui-settings", "data-testid": "scrum-settings" }, styles, h("h2", { className: "scrum-ui-panel-title" }, t("settings")), h("p", null, t("reasoning") + " \xB7 " + t("future")), error62 && h("p", { className: "scrum-ui-error", role: "alert" }, error62), saved && h("p", { role: "status" }, t("saved")), !config2 && h("p", null, t("loading")), config2 && !config2.writable && h("p", null, t("readonly")), rows);
-          }
-          const register = (name, options, component) => ctx2.effect(() => ctx2.slots.inject(name, () => ctx2.slots.register({ name, locale: ns, ...options }, component)));
-          register("conversation.session.header.actions", { id: "scrum-status", order: 40 }, Header);
-          ctx2.effect(() => ctx2.sidebarRightTabs.register({ id: tabId, kind: "scrum", title: () => ctx2.locale.bind(ns)("title"), guide: [{ id: "scrum", order: 40, title: () => ctx2.locale.bind(ns)("title"), description: () => ctx2.locale.bind(ns)("open") }] }));
-          register("sidebar.right.pane.tab", { key: tabId }, Monitor);
-          register("plugins.bundle.config", { key: "dsh-plugin-scrum" }, Settings);
-        });
+        const state = checked(await remote.snapshot(id));
+        if (revision === epoch) publish({ state, error: null });
       } catch (error62) {
-        console.error("Scrum UI initialization failed", error62);
-        throw error62;
+        if (revision === epoch) publish({ state: null, error: error62.message });
+      } finally {
+        if (poll === revision) poll = null;
       }
+    }
+    async function action(verb) {
+      if (value.busy || closed) return;
+      const revision = ++epoch;
+      poll = null;
+      publish({ busy: true, actionError: null });
+      try {
+        const reply = await remote.action(id, verb);
+        if (revision !== epoch) return;
+        if (!reply?.ok) {
+          publish({ actionError: reply?.error?.message || "Scrum action failed" });
+          return;
+        }
+        publish({ state: checked(reply), error: null });
+      } catch (error62) {
+        if (revision === epoch) publish({ state: { sessionId: id, connected: false }, error: error62.message });
+      } finally {
+        if (!closed) {
+          publish({ busy: false });
+          if (revision !== epoch && listeners.size) void refresh();
+        }
+      }
+    }
+    function stop() {
+      clearInterval(timer);
+      epoch++;
+      poll = null;
+    }
+    function subscribe(listener) {
+      listeners.add(listener);
+      if (listeners.size === 1) {
+        void refresh();
+        timer = setInterval(refresh, 1500);
+      }
+      return () => {
+        listeners.delete(listener);
+        if (!listeners.size) stop();
+      };
+    }
+    return {
+      getSnapshot: () => value,
+      subscribe,
+      refresh,
+      action,
+      isIdle: () => !listeners.size && !value.busy,
+      dismiss: () => publish({ actionError: null }),
+      dispose() {
+        closed = true;
+        stop();
+        listeners.clear();
+      }
+    };
+  }
+
+  // client-messages.mjs
+  var copy = {
+    title: ["Scrum", "Scrum", "Scrum"],
+    connecting: ["Connecting\u2026", "\u63A5\u7D9A\u4E2D\u2026", "\u8FDE\u63A5\u4E2D\u2026"],
+    connected: ["Scrum connected", "Scrum \u63A5\u7D9A\u6E08\u307F", "Scrum \u5DF2\u8FDE\u63A5"],
+    disconnected: ["Scrum offline", "Scrum \u672A\u63A5\u7D9A", "Scrum \u672A\u8FDE\u63A5"],
+    error: ["Connection error", "\u63A5\u7D9A\u30A8\u30E9\u30FC", "\u8FDE\u63A5\u9519\u8BEF"],
+    on: ["hdt on", "hdt \u6709\u52B9", "hdt \u5DF2\u542F\u7528"],
+    off: ["hdt off", "hdt \u505C\u6B62", "hdt \u5DF2\u505C\u6B62"],
+    enable: ["Enable hdt", "hdt \u3092\u6709\u52B9\u5316", "\u542F\u7528 hdt"],
+    stop: ["Stop hdt", "hdt \u3092\u505C\u6B62", "\u505C\u6B62 hdt"],
+    resume: ["Resume", "\u518D\u958B", "\u6062\u590D"],
+    resumeHdt: ["Resume hdt", "hdt \u518D\u958B", "\u6062\u590D hdt"],
+    open: ["Workers", "\u62C5\u5F53\u4E00\u89A7", "\u6210\u5458"],
+    gpu: ["GPU", "GPU", "GPU"],
+    models: ["Models", "\u30E2\u30C7\u30EB", "\u6A21\u578B"],
+    loading: ["Loading\u2026", "\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026", "\u52A0\u8F7D\u4E2D\u2026"],
+    workers: ["Worker activity", "\u62C5\u5F53\u306E\u4F5C\u696D", "\u5DE5\u4F5C\u8FDB\u5EA6"],
+    details: ["View result and artifact", "\u7D50\u679C\u30FB\u6210\u679C\u7269\u3092\u8868\u793A", "\u67E5\u770B\u7ED3\u679C\u548C\u4EA7\u7269"],
+    none: ["No workers yet", "\u62C5\u5F53\u306F\u307E\u3060\u3044\u307E\u305B\u3093", "\u6682\u65E0\u6210\u5458"],
+    noGoal: ["Enter a goal in the conversation to begin.", "\u4F1A\u8A71\u3067\u76EE\u6A19\u3092\u5165\u529B\u3059\u308B\u3068\u3001\u3053\u3053\u306B\u4F5C\u696D\u304C\u8868\u793A\u3055\u308C\u307E\u3059\u3002", "\u5728\u5BF9\u8BDD\u4E2D\u8F93\u5165\u76EE\u6807\u5373\u53EF\u5F00\u59CB\u3002"],
+    normal: ["Enable hdt above to delegate work.", "\u4F1A\u8A71\u4E0A\u90E8\u3067 hdt \u3092\u6709\u52B9\u306B\u3059\u308B\u3068\u3001\u4F5C\u696D\u3092\u4F9D\u983C\u3067\u304D\u307E\u3059\u3002", "\u5728\u5BF9\u8BDD\u9876\u90E8\u542F\u7528 hdt \u5373\u53EF\u59D4\u6D3E\u5DE5\u4F5C\u3002"],
+    goal: ["Goal", "\u76EE\u6A19", "\u76EE\u6807"],
+    phase: ["Phase", "\u5B9F\u884C\u72B6\u614B", "\u9636\u6BB5"],
+    phase_idle: ["Idle", "\u5F85\u6A5F\u4E2D", "\u7A7A\u95F2"],
+    phase_planning: ["Planning", "\u8A08\u753B\u4E2D", "\u89C4\u5212\u4E2D"],
+    phase_execution: ["Executing", "\u5B9F\u884C\u4E2D", "\u6267\u884C\u4E2D"],
+    phase_executing: ["Executing", "\u5B9F\u884C\u4E2D", "\u6267\u884C\u4E2D"],
+    phase_verification: ["Verification", "\u691C\u8A3C\u4E2D", "\u9A8C\u8BC1\u4E2D"],
+    phase_blocked: ["Blocked", "\u4FDD\u7559", "\u53D7\u963B"],
+    phase_waiting: ["Waiting", "\u5F85\u6A5F\u4E2D", "\u7B49\u5F85\u4E2D"],
+    phase_stopped: ["Stopped", "\u505C\u6B62\u4E2D", "\u5DF2\u505C\u6B62"],
+    phase_running: ["Running", "\u5B9F\u884C\u4E2D", "\u8FD0\u884C\u4E2D"],
+    phase_queued: ["Queued", "\u9806\u756A\u5F85\u3061", "\u5DF2\u6392\u961F"],
+    phase_paused: ["Paused", "\u4E00\u6642\u505C\u6B62", "\u5DF2\u6682\u505C"],
+    phase_done: ["Done", "\u4F5C\u696D\u7D42\u4E86", "\u5DF2\u7ED3\u675F"],
+    phase_completed: ["Completed", "\u5B8C\u4E86", "\u5DF2\u5B8C\u6210"],
+    phase_review: ["In review", "\u30EC\u30D3\u30E5\u30FC\u4E2D", "\u5BA1\u6838\u4E2D"],
+    phase_ready: ["Ready for review", "\u78BA\u8A8D\u5F85\u3061", "\u5F85\u5BA1\u6838"],
+    phase_error: ["Error", "\u30A8\u30E9\u30FC", "\u9519\u8BEF"],
+    phase_failed: ["Failed", "\u5931\u6557", "\u5931\u8D25"],
+    phase_conflict: ["Conflict", "\u7AF6\u5408", "\u51B2\u7A81"],
+    phase_cancelled: ["Cancelled", "\u30AD\u30E3\u30F3\u30BB\u30EB\u6E08\u307F", "\u5DF2\u53D6\u6D88"],
+    phase_uncertain: ["Uncertain", "\u72B6\u614B\u4E0D\u660E", "\u72B6\u6001\u672A\u77E5"],
+    role: ["Role", "\u5F79\u5272", "\u89D2\u8272"],
+    model: ["Model", "\u30E2\u30C7\u30EB", "\u6A21\u578B"],
+    reason: ["Needs attention", "\u8981\u78BA\u8A8D", "\u9700\u5173\u6CE8"],
+    artifact: ["Artifact", "\u6210\u679C\u7269", "\u4EA7\u7269"],
+    result: ["Result", "\u7D50\u679C", "\u7ED3\u679C"],
+    activity: ["Activity", "\u5B9F\u884C\u30ED\u30B0", "\u6D3B\u52A8"],
+    verification: ["Artifact review", "\u6210\u679C\u7269\u306E\u78BA\u8A8D", "\u4EA7\u7269\u5BA1\u6838"],
+    unverified: ["Unverified", "\u672A\u78BA\u8A8D", "\u672A\u9A8C\u8BC1"],
+    reload: ["Retry", "\u518D\u8A66\u884C", "\u91CD\u8BD5"],
+    dismiss: ["Dismiss", "\u9589\u3058\u308B", "\u5173\u95ED"],
+    unknown: ["State unavailable", "\u72B6\u614B\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093", "\u72B6\u6001\u4E0D\u53EF\u7528"],
+    all: ["All", "\u3059\u3079\u3066", "\u5168\u90E8"],
+    artifacts: ["Artifacts", "\u6210\u679C\u7269", "\u4EA7\u7269"],
+    noMatch: ["Nothing in this view", "\u8A72\u5F53\u3059\u308B\u4F5C\u696D\u306F\u3042\u308A\u307E\u305B\u3093", "\u6CA1\u6709\u7B26\u5408\u6761\u4EF6\u7684\u5DE5\u4F5C"],
+    provider: ["Provider", "\u30D7\u30ED\u30D0\u30A4\u30C0", "\u63D0\u4F9B\u65B9"],
+    local: ["Local GPU", "\u30ED\u30FC\u30AB\u30EB GPU", "\u672C\u5730 GPU"],
+    optimization: ["Local optimization", "\u30ED\u30FC\u30AB\u30EB\u6700\u9069\u5316", "\u672C\u5730\u4F18\u5316"],
+    autoLocal: ["Auto-detected", "\u81EA\u52D5\u691C\u51FA", "\u81EA\u52A8\u68C0\u6D4B"],
+    manualLocal: ["Configured gateway", "\u6307\u5B9A\u30B2\u30FC\u30C8\u30A6\u30A7\u30A4", "\u5DF2\u914D\u7F6E\u7F51\u5173"],
+    inactive: ["Choose a local OpenAI-compatible model in DSH to use automatic optimization.", "DSH \u3067\u30ED\u30FC\u30AB\u30EB\u306E OpenAI \u4E92\u63DB\u30E2\u30C7\u30EB\u3092\u9078\u3076\u3068\u3001\u81EA\u52D5\u6700\u9069\u5316\u3092\u5229\u7528\u3067\u304D\u307E\u3059\u3002", "\u8BF7\u5728 DSH \u4E2D\u9009\u62E9\u517C\u5BB9 OpenAI \u7684\u672C\u5730\u6A21\u578B\u4EE5\u4F7F\u7528\u81EA\u52A8\u4F18\u5316\u3002"],
+    inactiveDetail: ["Cloud requests and opted-out providers use their original settings.", "\u30AF\u30E9\u30A6\u30C9\u3084\u81EA\u52D5\u6700\u9069\u5316\u3092\u7121\u52B9\u306B\u3057\u305F\u30D7\u30ED\u30D0\u30A4\u30C0\u306B\u306F\u3001\u5143\u306E\u8A2D\u5B9A\u304C\u9069\u7528\u3055\u308C\u307E\u3059\u3002", "\u4E91\u7AEF\u548C\u9009\u62E9\u9000\u51FA\u7684\u63D0\u4F9B\u65B9\u4FDD\u7559\u539F\u6709\u8BBE\u7F6E\u3002"],
+    hit: ["KV cache hit rate", "KV \u30AD\u30E3\u30C3\u30B7\u30E5\u30D2\u30C3\u30C8\u7387", "KV \u7F13\u5B58\u547D\u4E2D\u7387"],
+    cached: ["cached tokens", "\u30C8\u30FC\u30AF\u30F3", "\u7F13\u5B58\u4EE4\u724C"],
+    ttft: ["Mean TTFT", "\u5E73\u5747 TTFT", "\u5E73\u5747 TTFT"],
+    firstToken: ["Time to first token", "\u6700\u521D\u306E\u30C8\u30FC\u30AF\u30F3\u307E\u3067", "\u9996\u4E2A\u4EE4\u724C\u8017\u65F6"],
+    waiting: ["Single-flight waits", "Single-flight \u5F85\u6A5F", "Single-flight \u7B49\u5F85"],
+    waitingNow: ["Waiting now", "\u73FE\u5728\u5F85\u6A5F\u4E2D", "\u5F53\u524D\u7B49\u5F85"],
+    active: ["Active slots", "\u30A2\u30AF\u30C6\u30A3\u30D6\u67A0", "\u6D3B\u52A8\u69FD\u4F4D"],
+    limit: ["Gateway concurrency", "\u30B2\u30FC\u30C8\u30A6\u30A7\u30A4\u306E\u4E26\u5217\u4E0A\u9650", "\u7F51\u5173\u5E76\u53D1\u4E0A\u9650"],
+    requests: ["requests", "\u30EA\u30AF\u30A8\u30B9\u30C8", "\u4E2A\u8BF7\u6C42"],
+    request: ["request", "\u30EA\u30AF\u30A8\u30B9\u30C8", "\u4E2A\u8BF7\u6C42"],
+    aggregate: ["Endpoint totals since gateway startup", "\u8D77\u52D5\u5F8C\u306E\u63A5\u7D9A\u5148\u5225\u7D2F\u8A08", "\u7F51\u5173\u542F\u52A8\u540E\u6B64\u7AEF\u70B9\u7684\u7D2F\u8BA1\u6570\u636E"],
+    unsampled: ["Waiting for usage data", "\u4F7F\u7528\u91CF\u30C7\u30FC\u30BF\u5F85\u3061", "\u7B49\u5F85\u7528\u91CF\u6570\u636E"],
+    strict: ["The endpoint rejected cache extensions. Standard OpenAI fields are in use.", "\u63A5\u7D9A\u5148\u304C\u30AD\u30E3\u30C3\u30B7\u30E5\u62E1\u5F35\u3092\u53D7\u3051\u4ED8\u3051\u306A\u3044\u305F\u3081\u3001OpenAI \u306E\u6A19\u6E96\u9805\u76EE\u3067\u9001\u4FE1\u3057\u3066\u3044\u307E\u3059\u3002", "\u7AEF\u70B9\u4E0D\u652F\u6301\u7F13\u5B58\u6269\u5C55\uFF0C\u5DF2\u4F7F\u7528 OpenAI \u6807\u51C6\u5B57\u6BB5\u3002"],
+    tools: ["Tool catalog", "\u30C4\u30FC\u30EB\u306E\u7BC4\u56F2", "\u5DE5\u5177\u8303\u56F4"],
+    lastSent: ["Last sent", "\u76F4\u8FD1\u306E\u9001\u4FE1\u6570", "\u4E0A\u6B21\u53D1\u9001\u6570"],
+    compact: ["Compact", "Compact", "Compact"],
+    expanded: ["Expanded", "Expanded", "Expanded"],
+    compactCount: ["44 by default", "\u6A19\u6E96 44 \u30C4\u30FC\u30EB", "\u9ED8\u8BA4 44 \u4E2A"],
+    fullCount: ["All permitted", "\u8A31\u53EF\u6E08\u307F\u306E\u5168\u30C4\u30FC\u30EB", "\u5168\u90E8\u5DF2\u6388\u6743\u5DE5\u5177"],
+    nextTurn: ["Applies next turn in this session. Roles and permissions still apply.", "\u3053\u306E\u4F1A\u8A71\u306E\u6B21\u306E\u30BF\u30FC\u30F3\u304B\u3089\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u5F79\u5272\u3068\u6A29\u9650\u306B\u3088\u3063\u3066\u4EF6\u6570\u306F\u5909\u308F\u308A\u307E\u3059\u3002", "\u4E0B\u8F6E\u5BF9\u8BDD\u751F\u6548\uFF0C\u4ECD\u53D7\u89D2\u8272\u4E0E\u6743\u9650\u9650\u5236\u3002"],
+    locked: ["Wait for the current turn to finish to change tools.", "\u73FE\u5728\u306E\u5B9F\u884C\u304C\u7D42\u308F\u308B\u3068\u5207\u308A\u66FF\u3048\u3089\u308C\u307E\u3059\u3002", "\u8BF7\u5728\u5F53\u524D\u8F6E\u6B21\u7ED3\u675F\u540E\u5207\u6362\u3002"],
+    noCatalog: ["Tool filtering is disabled by the host.", "\u30DB\u30B9\u30C8\u3067\u30C4\u30FC\u30EB\u7D5E\u308A\u8FBC\u307F\u304C\u7121\u52B9\u3067\u3059\u3002", "\u4E3B\u673A\u5DF2\u7981\u7528\u5DE5\u5177\u7B5B\u9009\u3002"],
+    settings: ["Worker models", "\u62C5\u5F53\u30E2\u30C7\u30EB\u306E\u8A2D\u5B9A", "\u6210\u5458\u6A21\u578B"],
+    settingsSummary: ["Configure Scrum roles and models", "Scrum \u306E\u5F79\u5272\u3068\u30E2\u30C7\u30EB\u3092\u8A2D\u5B9A\u3057\u307E\u3059", "\u914D\u7F6E Scrum \u89D2\u8272\u548C\u6A21\u578B"],
+    default: ["Shared default", "\u5171\u901A\u30E2\u30C7\u30EB", "\u5171\u4EAB\u9ED8\u8BA4\u6A21\u578B"],
+    reset: ["Reset", "\u8A2D\u5B9A\u3092\u623B\u3059", "\u91CD\u7F6E"],
+    saved: ["Saved", "\u4FDD\u5B58\u3057\u307E\u3057\u305F", "\u5DF2\u4FDD\u5B58"],
+    saving: ["Saving\u2026", "\u4FDD\u5B58\u4E2D\u2026", "\u4FDD\u5B58\u4E2D\u2026"],
+    reasoning: ["Reasoning", "\u63A8\u8AD6\u5F37\u5EA6", "\u63A8\u7406\u5F3A\u5EA6"],
+    auto: ["Automatic", "\u81EA\u52D5", "\u81EA\u52A8"],
+    custom: ["Override", "\u500B\u5225\u6307\u5B9A", "\u5DF2\u6307\u5B9A"],
+    shared: ["One shared model", "1 \u30E2\u30C7\u30EB\u3092\u5171\u7528", "\u5171\u4EAB\u4E00\u4E2A\u6A21\u578B"],
+    split: ["Automatic routing", "\u5F79\u5272\u5225\u306E\u81EA\u52D5\u5206\u62C5", "\u6309\u89D2\u8272\u81EA\u52A8\u5206\u914D"],
+    assigned: ["Custom routing", "\u5F79\u5272\u5225\u306E\u6307\u5B9A\u3042\u308A", "\u81EA\u5B9A\u4E49\u5206\u914D"],
+    route: ["Model routing", "\u30E2\u30C7\u30EB\u306E\u5272\u308A\u5F53\u3066", "\u6A21\u578B\u5206\u914D"],
+    future: ["Changes apply to new workers on this host. Change the current chat model in DSH.", "\u3053\u306E\u30DB\u30B9\u30C8\u3067\u6B21\u306B\u8D77\u52D5\u3059\u308B\u62C5\u5F53\u306B\u9069\u7528\u3055\u308C\u307E\u3059\u3002\u4ECA\u306E\u4F1A\u8A71\u306E\u30E2\u30C7\u30EB\u306F DSH \u3067\u5909\u66F4\u3057\u307E\u3059\u3002", "\u66F4\u6539\u5BF9\u672C\u4E3B\u673A\u7684\u65B0\u6210\u5458\u751F\u6548\u3002\u8BF7\u5728 DSH \u4E2D\u66F4\u6539\u5F53\u524D\u5BF9\u8BDD\u7684\u6A21\u578B\u3002"],
+    readonly: ["Configure models on the connected host.", "\u63A5\u7D9A\u5148\u306E\u30DB\u30B9\u30C8\u3067\u30E2\u30C7\u30EB\u3092\u8A2D\u5B9A\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "\u8BF7\u5728\u8FDE\u63A5\u7684\u4E3B\u673A\u4E0A\u914D\u7F6E\u6A21\u578B\u3002"],
+    missing: ["No available models", "\u5229\u7528\u53EF\u80FD\u306A\u30E2\u30C7\u30EB\u304C\u3042\u308A\u307E\u305B\u3093", "\u6CA1\u6709\u53EF\u7528\u6A21\u578B"],
+    unavailable: ["Unavailable", "\u5229\u7528\u4E0D\u53EF", "\u4E0D\u53EF\u7528"],
+    main: ["Main worker", "\u30E1\u30A4\u30F3", "\u4E3B\u6210\u5458"],
+    planner: ["Planner", "\u8A08\u753B", "\u89C4\u5212"],
+    researcher: ["Researcher", "\u8ABF\u67FB", "\u8C03\u7814"],
+    executor: ["Executor", "\u5B9F\u884C", "\u6267\u884C"],
+    reviewer: ["Reviewer", "\u30EC\u30D3\u30E5\u30FC", "\u5BA1\u6838"],
+    validator: ["Validator", "\u691C\u8A3C", "\u9A8C\u8BC1"],
+    designer: ["Designer", "\u30C7\u30B6\u30A4\u30F3", "\u8BBE\u8BA1"]
+  };
+  var messages = Object.fromEntries(["en", "ja", "zh"].map((locale, index) => [
+    locale,
+    Object.fromEntries(Object.entries(copy).map(([key, translations]) => [key, translations[index]]))
+  ]));
+
+  // client-view.jsx
+  var icons = {
+    workers: "M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2 M12.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4.5a3.5 3.5 0 0 1 0 6.5 M17 14a5 5 0 0 1 4 5v1",
+    gpu: "M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+    models: "M6 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5 M6 9v6.5a2 2 0 0 0 2 2h7 M8.5 6.5H15 M20 6.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M20 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0",
+    play: "M7 4.5 19 12 7 19.5Z",
+    stop: "M6 6h12v12H6z",
+    right: "m9 6 6 6-6 6",
+    close: "M6 6l12 12M18 6 6 18",
+    reload: "M4 5v5h5 M4 10a8 8 0 1 1 1 7",
+    document: "M6 3h8l5 5v13H6z M14 3v6h5M9 13h7m-7 4h4",
+    warning: "M12 3 2 20h20L12 3ZM12 9v4m0 3v.1",
+    check: "m5 12 4 4L19 6",
+    goal: "M19 10a8 8 0 1 1-5-5 M15 12a4 4 0 1 1-3-4 M11.5 12.5 21 3m-4 0v4h4",
+    clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2"
+  };
+  var display = (value) => typeof value === "object" ? JSON.stringify(value, null, 2) : String(value);
+  var num = (n) => n.toLocaleString(void 0, { maximumFractionDigits: 1 });
+  var tabs = ["open", "gpu", "models"];
+  var needsAttention = (a) => a.error || a.waitReason || a.waitingFor || ["blocked", "error", "failed", "conflict", "uncertain"].includes(a.status);
+  var modelKey = (model) => model ? JSON.stringify([model.provider, model.model]) : "";
+  var roleName = (t, role) => Object.hasOwn(messages.en, role) ? t(role) : role;
+  var statusName = (t, key) => Object.hasOwn(messages.en, "phase_" + key) ? t("phase_" + key) : key;
+  function createScrumViews(React, ctx, useSession) {
+    const { useState, useRef, useId, useEffect } = React;
+    function Icon({ name, size = 18 }) {
+      return /* @__PURE__ */ React.createElement(
+        "svg",
+        {
+          "aria-hidden": "true",
+          width: size,
+          height: size,
+          viewBox: "0 0 24 24",
+          fill: "none",
+          stroke: "currentColor",
+          strokeWidth: "1.75",
+          strokeLinecap: "round",
+          strokeLinejoin: "round"
+        },
+        /* @__PURE__ */ React.createElement("path", { d: icons[name] })
+      );
+    }
+    function Alert({ children, t, retry, dismiss }) {
+      return /* @__PURE__ */ React.createElement("div", { role: "alert", className: "sc-alert" }, /* @__PURE__ */ React.createElement(Icon, { name: "warning" }), /* @__PURE__ */ React.createElement("span", null, children), retry && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: retry }, t("reload")), dismiss && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: dismiss, "aria-label": t("dismiss") }, /* @__PURE__ */ React.createElement(Icon, { name: "close" })));
+    }
+    function Header({ sessionId, t }) {
+      const { state, error: error62, busy, store, actionError } = useSession(sessionId);
+      const connected = state?.connected && !error62;
+      const connection = t(error62 ? "error" : !state ? "connecting" : connected ? "connected" : "disconnected");
+      const command = state?.active ? "stop" : state?.phase === "stopped" ? "resume" : "enable";
+      return /* @__PURE__ */ React.createElement("div", { className: "scrum-ui sc-header", "data-testid": "scrum-status" }, /* @__PURE__ */ React.createElement("span", { className: "sc-connection", "data-tone": connected ? "good" : error62 ? "bad" : "muted", role: "status", title: connection, "aria-label": connection }, /* @__PURE__ */ React.createElement("span", { className: "sc-connection-icon" }, /* @__PURE__ */ React.createElement(Icon, { name: connected ? "check" : !error62 && !state ? "clock" : "close", size: 13 })), /* @__PURE__ */ React.createElement("span", { className: "sc-full" }, connection), /* @__PURE__ */ React.createElement("span", { className: "sc-brief", "aria-hidden": "true" }, "Scrum")), /* @__PURE__ */ React.createElement("div", { className: "sc-controls", "data-testid": "scrum-controls", "aria-busy": busy }, connected && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: "sc-hdt",
+          disabled: busy,
+          "data-on": !!state.active,
+          "aria-pressed": command === "resume" ? void 0 : !!state.active,
+          onClick: () => store.action(command),
+          "aria-label": t(command),
+          title: t(command)
+        },
+        command === "resume" ? /* @__PURE__ */ React.createElement(Icon, { name: "play", size: 15 }) : /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true", className: "sc-switch" }),
+        t(command === "resume" ? "resumeHdt" : state.active ? "on" : "off")
+      ), (error62 || state && !connected) && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => store.refresh(), "aria-label": t("reload"), title: t("reload") }, /* @__PURE__ */ React.createElement(Icon, { name: "reload" }))), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          className: "sc-open",
+          "aria-label": t("open"),
+          title: t("open"),
+          onClick: () => ctx.sidebarRight.openTabIn(sessionId, "scrum")
+        },
+        /* @__PURE__ */ React.createElement(Icon, { name: "workers", size: 17 }),
+        /* @__PURE__ */ React.createElement("span", { className: "sc-full" }, t("open")),
+        !!state?.assignments?.length && /* @__PURE__ */ React.createElement("span", { className: "sc-count" }, state.assignments.length)
+      ), actionError && /* @__PURE__ */ React.createElement(Alert, { t, dismiss: store.dismiss }, actionError));
+    }
+    function Monitor({ sessionId, t }) {
+      const session = useSession(sessionId);
+      return /* @__PURE__ */ React.createElement(Sidebar, { key: sessionId, t, session });
+    }
+    function Sidebar({ session, t }) {
+      const { state, store, error: error62, actionError } = session;
+      const [tab, choose] = useState("open");
+      const uid = useId(), buttons = useRef([]);
+      const local = state?.localGpu;
+      const tabIndex = tabs.indexOf(tab);
+      const select = (index) => {
+        choose(tabs[index]);
+        buttons.current[index]?.focus();
+      };
+      const onKey = (event) => {
+        const target = { ArrowLeft: (tabIndex + 2) % 3, ArrowRight: (tabIndex + 1) % 3, Home: 0, End: 2 }[event.key];
+        if (typeof target === "number") {
+          event.preventDefault();
+          select(target);
+        }
+      };
+      return /* @__PURE__ */ React.createElement("section", { className: "scrum-ui sc-monitor", "aria-label": t("title"), "data-testid": "scrum-monitor" }, /* @__PURE__ */ React.createElement("div", { className: "sc-tabs", role: "tablist", "aria-label": t("title"), onKeyDown: onKey, style: { "--tab": tabIndex } }, tabs.map((key, i) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          key,
+          role: "tab",
+          id: uid + key,
+          "aria-controls": uid + "-panel",
+          tabIndex: tab === key ? 0 : -1,
+          "aria-selected": tab === key,
+          ref: (el) => {
+            buttons.current[i] = el;
+          },
+          onClick: () => choose(key)
+        },
+        /* @__PURE__ */ React.createElement(Icon, { name: i === 0 ? "workers" : key }),
+        t(key),
+        key === "gpu" && local?.enabled && /* @__PURE__ */ React.createElement("i", { className: "sc-dot", "data-tone": "good" })
+      ))), /* @__PURE__ */ React.createElement("div", { role: "tabpanel", tabIndex: 0, id: uid + "-panel", "aria-labelledby": uid + tab, className: "sc-scroll", key: tab }, /* @__PURE__ */ React.createElement("div", { className: "sc-body" }, actionError && /* @__PURE__ */ React.createElement(Alert, { t, dismiss: store.dismiss }, actionError), error62 && /* @__PURE__ */ React.createElement(Alert, { t, retry: () => store.refresh() }, error62), state && !state.connected && !error62 && /* @__PURE__ */ React.createElement(Alert, { t, retry: () => store.refresh() }, t("disconnected")), !state && !error62 && /* @__PURE__ */ React.createElement("p", { className: "sc-muted", role: "status" }, t("loading")), state?.connected && tab === "open" && /* @__PURE__ */ React.createElement(WorkerList, { t, state, showGpu: () => select(1) }), state?.connected && tab === "gpu" && /* @__PURE__ */ React.createElement(Gpu, { t, session, showModels: () => select(2) }), state?.connected && tab === "models" && /* @__PURE__ */ React.createElement(Settings, { t, view: "sidebar", local, afterSave: () => store.refresh({ force: true }) }))));
+    }
+    function LocalLabel({ local, t }) {
+      return /* @__PURE__ */ React.createElement("span", { className: "sc-local" }, /* @__PURE__ */ React.createElement(Icon, { name: "gpu" }), t("local"), /* @__PURE__ */ React.createElement("span", { className: "sc-status", "data-tone": local.enabled ? "good" : "muted" }, local.enabled ? "ON" : "OFF"), /* @__PURE__ */ React.createElement("span", { className: "sc-muted" }, local.kind || local.provider));
+    }
+    function WorkerList({ t, state, showGpu }) {
+      const [filter, setFilter] = useState("all");
+      const jobs = state.assignments ?? [], local = state.localGpu;
+      const visible = filter === "all" ? jobs : jobs.filter(filter === "artifacts" ? (a) => a.artifact : needsAttention);
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sc-row" }, /* @__PURE__ */ React.createElement("h2", null, t("workers"), " ", /* @__PURE__ */ React.createElement("span", { className: "sc-total" }, jobs.length)), state.phase && /* @__PURE__ */ React.createElement("span", { className: "sc-phase", title: t("phase") }, /* @__PURE__ */ React.createElement("i", { className: "sc-dot" }), statusName(t, state.phase))), state.goal && /* @__PURE__ */ React.createElement("div", { className: "sc-goal" }, /* @__PURE__ */ React.createElement(Icon, { name: "goal" }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "sc-label" }, t("goal")), /* @__PURE__ */ React.createElement("p", null, display(state.goal)))), local && /* @__PURE__ */ React.createElement("button", { type: "button", className: "sc-link", onClick: showGpu }, /* @__PURE__ */ React.createElement(LocalLabel, { t, local }), /* @__PURE__ */ React.createElement(Icon, { name: "right", size: 16 })), (jobs.length > 1 || filter !== "all") && /* @__PURE__ */ React.createElement("div", { className: "sc-filters", role: "group", "aria-label": t("workers") }, ["all", "reason", "artifacts"].map((key) => /* @__PURE__ */ React.createElement("button", { type: "button", key, "aria-pressed": filter === key, onClick: () => setFilter(key) }, t(key)))), !jobs.length ? /* @__PURE__ */ React.createElement("div", { className: "sc-empty" }, /* @__PURE__ */ React.createElement(Icon, { name: "workers", size: 30 }), /* @__PURE__ */ React.createElement("h3", null, t("none")), /* @__PURE__ */ React.createElement("p", null, t(state.active ? "noGoal" : "normal"))) : !visible.length ? /* @__PURE__ */ React.createElement("p", null, t("noMatch")) : visible.map((a) => /* @__PURE__ */ React.createElement(Worker, { key: a.id, a, t })));
+    }
+    function Worker({ a, t }) {
+      const reasons = [...new Set([a.error, a.waitReason, a.waitingFor].filter(Boolean).map(display))];
+      const details = [["result", a.result], ["artifact", a.artifact], ["activity", a.activity]].filter(([, v]) => v != null && v !== "");
+      const tone = needsAttention(a) ? "warn" : a.status === "running" ? "blue" : a.status === "done" ? "good" : "muted";
+      return /* @__PURE__ */ React.createElement("article", { className: "sc-worker", "data-testid": "scrum-worker" }, /* @__PURE__ */ React.createElement("div", { className: "sc-row" }, /* @__PURE__ */ React.createElement("h3", null, a.title || a.taskId || a.id), /* @__PURE__ */ React.createElement("span", { className: "sc-status", title: a.status, "data-tone": tone }, /* @__PURE__ */ React.createElement("i", { className: "sc-dot" }), statusName(t, a.status || "idle"))), /* @__PURE__ */ React.createElement("p", { className: "sc-byline" }, /* @__PURE__ */ React.createElement("span", null, roleName(t, a.role || "executor")), a.model && /* @__PURE__ */ React.createElement("span", null, [a.model.provider, a.model.model, a.model.reasoningEffort].filter(Boolean).join(" / "))), reasons.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "sc-reason" }, /* @__PURE__ */ React.createElement(Icon, { name: "warning", size: 17 }), /* @__PURE__ */ React.createElement("div", null, reasons.map((text) => /* @__PURE__ */ React.createElement("p", { key: text }, text)))), /* @__PURE__ */ React.createElement("div", { className: "sc-evidence" }, /* @__PURE__ */ React.createElement("span", null, t("verification")), /* @__PURE__ */ React.createElement("span", null, a.verification ? display(a.verification) : t("unverified"))), !!details.length && /* @__PURE__ */ React.createElement("details", { className: "sc-details" }, /* @__PURE__ */ React.createElement("summary", null, /* @__PURE__ */ React.createElement(Icon, { name: "document" }), t("details"), /* @__PURE__ */ React.createElement(Icon, { name: "right", size: 16 })), /* @__PURE__ */ React.createElement("dl", null, details.map(([key, v]) => /* @__PURE__ */ React.createElement("div", { key }, /* @__PURE__ */ React.createElement("dt", null, t(key)), /* @__PURE__ */ React.createElement("dd", null, key === "artifact" && v.path ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("code", null, v.path), v.hash && /* @__PURE__ */ React.createElement("code", null, "SHA256 \xB7 ", v.hash)) : display(v)))))));
+    }
+    function RoutingLabel({ local, t }) {
+      const models = new Set(Object.values(local.routes ?? {}).map(modelKey));
+      const mode = !local.routes ? "route" : local.modelCount === 1 && models.size <= 1 ? "shared" : local.overridden ? "assigned" : "split";
+      return /* @__PURE__ */ React.createElement("span", { className: "sc-route-mode" }, /* @__PURE__ */ React.createElement(Icon, { name: "models" }), /* @__PURE__ */ React.createElement("span", null, t(mode)), mode !== "shared" && /* @__PURE__ */ React.createElement("span", { className: "sc-number", title: t("models") }, local.modelCount));
+    }
+    function CacheGauge({ m, t }) {
+      const ratio = m.hitRate == null ? null : Math.min(1, m.hitRate);
+      return /* @__PURE__ */ React.createElement("div", { className: "sc-cache" }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 112 112", "aria-hidden": "true", className: "sc-gauge" }, /* @__PURE__ */ React.createElement("circle", { cx: "56", cy: "56", r: "46", fill: "none", stroke: "var(--sc-track)", strokeWidth: "12" }), /* @__PURE__ */ React.createElement(
+        "circle",
+        {
+          cx: "56",
+          cy: "56",
+          r: "46",
+          pathLength: "100",
+          transform: "rotate(-90 56 56)",
+          fill: "none",
+          stroke: "var(--sc-blue)",
+          strokeWidth: "12",
+          strokeDasharray: "100",
+          strokeDashoffset: 100 - (ratio ?? 0) * 100
+        }
+      ), /* @__PURE__ */ React.createElement("g", { stroke: "var(--sc-bg)", strokeWidth: "1.5" }, Array.from({ length: 24 }, (_, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: "M56 3v14", transform: "rotate(" + i * 15 + " 56 56)" }))), /* @__PURE__ */ React.createElement("g", { transform: "translate(39 39) scale(1.42)", fill: "none", stroke: "currentColor", strokeWidth: "1.45", strokeLinecap: "round", strokeLinejoin: "round" }, /* @__PURE__ */ React.createElement("path", { d: "m12 3 10 5-10 5L2 8Z M2 12l10 5 10-5 M2 16l10 5 10-5" }))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", { className: "sc-label" }, t("hit")), /* @__PURE__ */ React.createElement("div", { className: "sc-big", "data-testid": "gpu-hit" }, ratio == null ? "\u2014" : /* @__PURE__ */ React.createElement(React.Fragment, null, num(ratio * 100), /* @__PURE__ */ React.createElement("small", null, "%"))), /* @__PURE__ */ React.createElement("div", { className: "sc-muted" }, ratio == null ? t("unsampled") : num(m.cachedTokens) + " / " + num(m.promptTokens) + " " + t("cached"))));
+    }
+    function Gpu({ t, session, showModels }) {
+      const { state, busy, store } = session, local = state.localGpu;
+      if (!local) return /* @__PURE__ */ React.createElement("p", { className: "sc-muted" }, t("unknown"));
+      if (!local.enabled) return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h2", null, t("optimization")), /* @__PURE__ */ React.createElement("div", { className: "sc-provider" }, /* @__PURE__ */ React.createElement(LocalLabel, { t, local }), /* @__PURE__ */ React.createElement("span", { className: "sc-muted" }, local.model)), /* @__PURE__ */ React.createElement("p", null, t("inactive")), /* @__PURE__ */ React.createElement("p", { className: "sc-muted" }, t("inactiveDetail")));
+      const m = local.metrics;
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sc-row" }, /* @__PURE__ */ React.createElement("h2", null, t("optimization")), /* @__PURE__ */ React.createElement("span", { className: "sc-status", "data-tone": "good" }, /* @__PURE__ */ React.createElement("i", { className: "sc-dot" }), "ON")), /* @__PURE__ */ React.createElement("div", { className: "sc-provider" }, /* @__PURE__ */ React.createElement("span", { className: "sc-backend" }, /* @__PURE__ */ React.createElement(Icon, { name: "gpu" }), local.kind, /* @__PURE__ */ React.createElement("span", { className: "sc-muted" }, t(local.source === "manual" ? "manualLocal" : "autoLocal"))), /* @__PURE__ */ React.createElement("span", { className: "sc-muted" }, local.provider, " / ", local.model)), /* @__PURE__ */ React.createElement(CacheGauge, { m, t }), /* @__PURE__ */ React.createElement("dl", { className: "sc-meters" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("dt", { title: t("firstToken") }, t("ttft")), /* @__PURE__ */ React.createElement("dd", { "data-testid": "gpu-ttft" }, m.averageTtftMs == null ? "\u2014" : /* @__PURE__ */ React.createElement(React.Fragment, null, num(Math.round(m.averageTtftMs)), " ", /* @__PURE__ */ React.createElement("small", null, "ms")))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("dt", null, t("waiting")), /* @__PURE__ */ React.createElement("dd", { "data-testid": "gpu-waits" }, num(m.singleFlightWaited)), /* @__PURE__ */ React.createElement("span", null, t("waitingNow"), " \xB7 ", num(m.singleFlightWaiting))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("dt", { title: t("limit") }, t("active")), /* @__PURE__ */ React.createElement("dd", { "data-testid": "gpu-active" }, num(m.active), /* @__PURE__ */ React.createElement("small", null, " / ", num(m.capacity))), m.capacity > 0 && /* @__PURE__ */ React.createElement("div", { className: "sc-track", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("span", { style: { transform: "scaleX(" + Math.min(1, m.active / m.capacity) + ")" } })))), /* @__PURE__ */ React.createElement("p", { className: "sc-foot" }, num(m.requests), " ", t(m.requests === 1 ? "request" : "requests"), " \xB7 ", t("aggregate")), m.standardOnly && /* @__PURE__ */ React.createElement("p", { className: "sc-reason" }, t("strict")), /* @__PURE__ */ React.createElement("section", { className: "sc-tools" }, /* @__PURE__ */ React.createElement("div", { className: "sc-row" }, /* @__PURE__ */ React.createElement("h3", null, t("tools")), local.lastToolCount != null && /* @__PURE__ */ React.createElement("span", { className: "sc-muted", "data-testid": "gpu-tools-last" }, t("lastSent"), " \xB7 ", num(local.lastToolCount))), local.toolMode ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "sc-segment", role: "group", "aria-label": t("tools"), "aria-busy": busy, "data-mode": local.toolMode }, ["compact", "expanded"].map((mode) => /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          key: mode,
+          type: "button",
+          disabled: busy || !local.canSwitch,
+          "aria-pressed": local.toolMode === mode,
+          onClick: () => {
+            if (mode !== local.toolMode) void store.action(mode);
+          }
+        },
+        t(mode),
+        /* @__PURE__ */ React.createElement("span", null, t(mode === "compact" ? "compactCount" : "fullCount"))
+      ))), /* @__PURE__ */ React.createElement("p", { className: "sc-muted", role: "status" }, t(local.canSwitch ? "nextTurn" : "locked"))) : /* @__PURE__ */ React.createElement("p", { className: "sc-muted" }, t("noCatalog"))), /* @__PURE__ */ React.createElement("button", { type: "button", className: "sc-link", onClick: showModels }, /* @__PURE__ */ React.createElement(RoutingLabel, { local, t }), /* @__PURE__ */ React.createElement(Icon, { name: "right", size: 16 })));
+    }
+    function Settings({ t, view, local, afterSave }) {
+      const [config2, setConfig] = useState(null), [error62, setError] = useState("");
+      const [busy, setBusy] = useState(false), [saved, setSaved] = useState(null);
+      const [expanded, setExpanded] = useState(null), [reload, setReload] = useState(0);
+      const alive = useRef(false), saving = useRef(false);
+      useEffect(() => {
+        if (view === "summary") return;
+        let current = true;
+        alive.current = true;
+        setError("");
+        ctx.remote.scrumUi.settings().then((r) => {
+          if (!current) return;
+          if (r.ok) setConfig(r.value);
+          else setError(r.error?.message || t("unknown"));
+        }).catch((e) => {
+          if (current) setError(e.message);
+        });
+        return () => {
+          current = false;
+          alive.current = false;
+        };
+      }, [view, reload]);
+      if (view === "summary") return /* @__PURE__ */ React.createElement("span", null, t("settingsSummary"));
+      const change = async (role, model) => {
+        if (saving.current || !config2?.writable) return;
+        saving.current = true;
+        setBusy(true);
+        setError("");
+        setSaved(null);
+        try {
+          const reply = await ctx.remote.scrumUi.saveModel({ role, reset: model === null, model });
+          if (!reply.ok) throw Error(reply.error?.message || t("unknown"));
+          await afterSave?.();
+          if (alive.current) {
+            setConfig(reply.value);
+            setSaved(role);
+          }
+        } catch (error63) {
+          if (alive.current) setError(error63.message);
+        } finally {
+          saving.current = false;
+          if (alive.current) setBusy(false);
+        }
+      };
+      const catalog = (config2?.catalog ?? []).flatMap((p) => p.models.map((m) => ({
+        ...m,
+        provider: p.provider,
+        model: m.id,
+        label: p.provider + " / " + (m.name || m.id)
+      })));
+      const unavailable = (config2?.catalog ?? []).filter((p) => p.unavailable).map((p) => p.provider);
+      const roles = config2 ? /* @__PURE__ */ new Set(["", "main", ...config2.roles, ...Object.keys(local?.routes ?? {})]) : [];
+      const route = (role) => role === "main" ? config2.models.main : role ? config2.models.roles?.[role] : config2.models.default;
+      return /* @__PURE__ */ React.createElement("section", { "data-testid": "scrum-settings", className: "scrum-ui sc-settings" + (view === "sidebar" ? "" : " sc-standalone") }, /* @__PURE__ */ React.createElement("h2", null, t("settings")), local?.enabled && /* @__PURE__ */ React.createElement("div", { className: "sc-provider" }, /* @__PURE__ */ React.createElement(RoutingLabel, { local, t }), /* @__PURE__ */ React.createElement("span", { className: "sc-muted" }, local.kind, " \xB7 ", local.provider)), /* @__PURE__ */ React.createElement("p", { className: "sc-muted" }, t(config2 && !config2.writable ? "readonly" : "future")), error62 && /* @__PURE__ */ React.createElement(Alert, { t, retry: () => setReload((v) => v + 1) }, error62), !config2 && !error62 && /* @__PURE__ */ React.createElement("p", { role: "status" }, t("loading")), config2 && !catalog.length && /* @__PURE__ */ React.createElement("p", null, t("missing")), unavailable.length > 0 && /* @__PURE__ */ React.createElement("p", { className: "sc-foot" }, t("unavailable"), " \xB7 ", unavailable.join(", ")), /* @__PURE__ */ React.createElement("div", { className: "sc-routing", "aria-busy": busy }, [...roles].map((role) => {
+        const override = route(role);
+        const model = override || config2.models.default || local?.routes?.[role];
+        return /* @__PURE__ */ React.createElement(
+          ModelRow,
+          {
+            key: role,
+            t,
+            role,
+            model,
+            catalog,
+            custom: !!override,
+            open: expanded === role,
+            saved: role === saved,
+            busy,
+            writable: config2.writable,
+            toggle: () => {
+              setExpanded(expanded === role ? null : role);
+              setSaved(null);
+            },
+            change
+          }
+        );
+      })));
+    }
+    function ModelRow({ t, role, model, custom: custom2, catalog, open: open2, saved, busy, writable, toggle, change }) {
+      const id = useId(), label = role ? roleName(t, role) : t("default");
+      const selected = catalog.find((entry) => modelKey(entry) === modelKey(model));
+      const efforts = selected?.reasoningEfforts?.length ? selected.reasoningEfforts : ["off", "low"];
+      const effort = efforts.includes(model?.reasoningEffort) ? model.reasoningEffort : "";
+      const choose = (event) => {
+        const entry = catalog.find((x) => modelKey(x) === event.target.value);
+        if (!entry) return;
+        const allowed = entry.reasoningEfforts;
+        const reasoningEffort = allowed.includes(effort) ? effort : allowed.includes("off") ? "off" : allowed[0] || "low";
+        void change(role, { provider: entry.provider, model: entry.model, reasoningEffort });
+      };
+      return /* @__PURE__ */ React.createElement("div", { className: "sc-role", "data-open": open2 }, /* @__PURE__ */ React.createElement("button", { className: "sc-assignment", type: "button", "aria-expanded": open2, "aria-controls": id, onClick: toggle }, /* @__PURE__ */ React.createElement("span", { className: "sc-role-name" }, label), /* @__PURE__ */ React.createElement("svg", { "aria-hidden": "true", className: "sc-wire", viewBox: "0 0 32 14", fill: "none" }, /* @__PURE__ */ React.createElement("path", { d: "M1 7h26", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" }), /* @__PURE__ */ React.createElement("circle", { cx: "27", cy: "7", r: "3", fill: "currentColor" })), /* @__PURE__ */ React.createElement("span", { className: "sc-model" }, selected?.name || model?.model || t("auto"), model && /* @__PURE__ */ React.createElement("span", null, [model.provider, model.reasoningEffort, custom2 && t("custom")].filter(Boolean).join(" \xB7 "))), /* @__PURE__ */ React.createElement(Icon, { name: "right", size: 16 })), /* @__PURE__ */ React.createElement("div", { id, hidden: !open2 }, open2 && /* @__PURE__ */ React.createElement("div", { className: "sc-edit" }, /* @__PURE__ */ React.createElement("label", null, t("model"), /* @__PURE__ */ React.createElement("select", { "aria-label": label + " " + t("model"), disabled: busy || !writable || !catalog.length, value: modelKey(model), onChange: choose }, !selected && /* @__PURE__ */ React.createElement("option", { disabled: true, value: modelKey(model) }, model ? [model.provider, model.model].join(" / ") : t("auto")), catalog.map((entry) => /* @__PURE__ */ React.createElement("option", { key: modelKey(entry), value: modelKey(entry) }, entry.label)))), /* @__PURE__ */ React.createElement("label", null, t("reasoning"), /* @__PURE__ */ React.createElement(
+        "select",
+        {
+          "aria-label": label + " " + t("reasoning"),
+          disabled: !selected || busy || !writable,
+          value: effort,
+          onChange: (e) => change(role, { provider: model.provider, model: model.model, reasoningEffort: e.target.value })
+        },
+        !effort && /* @__PURE__ */ React.createElement("option", { disabled: true, value: "" }, t("auto")),
+        efforts.map((level) => /* @__PURE__ */ React.createElement("option", { key: level, value: level }, level))
+      )), /* @__PURE__ */ React.createElement("div", { className: "sc-row" }, /* @__PURE__ */ React.createElement("span", { role: "status", className: "sc-saved" }, busy ? t("saving") : saved ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 16 }), t("saved")) : null), custom2 && writable && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: busy, onClick: () => change(role, null) }, t("reset"))))));
+    }
+    return { Header, Monitor, Settings };
+  }
+
+  // client-style.mjs
+  var styles = String.raw`
+.scrum-ui {
+ --sc-bg:light-dark(#fff,#1c1d20);
+ --sc-ink:light-dark(#151922,#f3f5f8);
+ --sc-muted:light-dark(#5c6574,#acb4c0);
+ --sc-blue:light-dark(#2459d7,#89afff);
+ --sc-good:light-dark(#087452,#59dbad);
+ --sc-warn:light-dark(#914600,#ffbd72);
+ --sc-bad:light-dark(#bb3437,#ff9595);
+ --sc-line:light-dark(#e4e7ed,#393c43);
+ --sc-track:light-dark(#e4eaf4,#393f4d);
+ --sc-surface:light-dark(#f4f6fa,#26282e);
+ --sc-wash:color-mix(in srgb,var(--sc-blue) 8%,transparent);
+ --sc-ease:cubic-bezier(.22,.8,.2,1);
+ --sc-radius:12px;
+ --sc-gap:20px;
+ --sc-pad:22px;
+ color:var(--sc-ink);
+ font-family:inherit;
+ font-size:15px;
+ line-height:1.5;
+ text-align:start;
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere;
+ -webkit-font-smoothing:antialiased;
+}
+.scrum-ui,.scrum-ui * {box-sizing:border-box;min-width:0}
+.scrum-ui :is(h2,h3,p,dl,dd,dt) {margin:0;color:inherit;line-height:inherit;font-size:inherit}
+.scrum-ui h2 {font-size:22px;font-weight:650;letter-spacing:-.035em;line-height:1.25}
+.scrum-ui h3 {font-size:16px;font-weight:620;letter-spacing:-.015em;line-height:1.4}
+.scrum-ui svg {display:block;flex:none}
+.scrum-ui :is(button,select,summary) {
+ color:inherit;font:inherit;line-height:1.3;cursor:pointer;
+ border:0;border-radius:8px;background:transparent;
+ transition:background-color .18s,color .18s,box-shadow .18s,transform .12s var(--sc-ease);
+}
+.scrum-ui :is(button,summary) {
+ min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ padding:8px 12px;font-weight:550;user-select:none;
+}
+.scrum-ui button:disabled,.scrum-ui select:disabled {cursor:default;opacity:.58}
+.scrum-ui :is(button,select,summary,[tabindex]):focus-visible {outline:2px solid var(--sc-blue);outline-offset:2px}
+.scrum-ui button:not(:disabled):active {transform:scale(.975)}
+.scrum-ui [data-tone="good"] {--sc-tone:var(--sc-good)}
+.scrum-ui [data-tone="warn"] {--sc-tone:var(--sc-warn)}
+.scrum-ui [data-tone="bad"] {--sc-tone:var(--sc-bad)}
+.scrum-ui [data-tone="blue"] {--sc-tone:var(--sc-blue)}
+.scrum-ui [data-tone="muted"] {--sc-tone:var(--sc-muted)}
+.scrum-ui .sc-dot {flex:none;display:inline-block;width:7px;height:7px;background:var(--sc-tone,currentColor);border-radius:50%}
+.scrum-ui .sc-status,.scrum-ui .sc-phase {
+ display:inline-flex;align-items:center;gap:6px;flex:none;
+ border-radius:20px;padding:4px 9px;line-height:1.3;font-size:12px;font-weight:600;
+ color:var(--sc-tone,var(--sc-muted));background:color-mix(in srgb,currentColor 8%,transparent);
+}
+.scrum-ui .sc-phase {font-size:13px;font-weight:500;background:none;padding:0}
+.scrum-ui .sc-status {max-width:100%}
+.scrum-ui .sc-alert,.scrum-ui .sc-reason {
+ display:flex;align-items:flex-start;gap:9px;line-height:1.5;
+ padding:11px 13px;color:var(--sc-bad);border-radius:10px;font-size:14px;
+ background:color-mix(in srgb,currentColor 7%,var(--sc-bg));white-space:pre-wrap;
+}
+.scrum-ui .sc-alert {align-items:center}
+.scrum-ui .sc-alert span {flex:1}
+.scrum-ui .sc-alert button {font-size:13px;padding:4px;min-width:36px;min-height:36px}
+.scrum-ui .sc-reason {color:var(--sc-warn)}
+.scrum-ui .sc-reason svg {margin-top:2px}
+.scrum-ui .sc-muted,.scrum-ui .sc-foot,.scrum-ui .sc-label {color:var(--sc-muted);font-size:13px;line-height:1.55}
+.scrum-ui .sc-label {font-size:14px;font-weight:520}
+.scrum-ui .sc-row {display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.scrum-ui .sc-row>h3 {flex:1 1 150px}
+.scrum-ui .sc-total {font-weight:500;color:var(--sc-muted);margin-left:3px}
+.scrum-ui.sc-header,.scrum-ui .sc-connection,.scrum-ui .sc-controls {display:flex;align-items:center;gap:6px}
+.scrum-ui.sc-header {flex:none;position:relative;font-size:12px;line-height:1.2;white-space:nowrap}
+.scrum-ui .sc-connection {padding-inline:3px 6px;font-weight:500}
+.scrum-ui .sc-connection-icon {display:grid;place-items:center;border-radius:50%;width:16px;height:16px;color:var(--sc-tone);background:color-mix(in srgb,currentColor 12%,transparent)}
+.scrum-ui .sc-connection-icon svg {stroke-width:3}
+.scrum-ui.sc-header button {font-size:12px;gap:5px;padding:5px 9px;min-height:30px;border:1px solid var(--sc-line)}
+.scrum-ui.sc-header .sc-open {color:var(--sc-blue);border-color:transparent;background:var(--sc-wash)}
+.scrum-ui .sc-hdt svg {fill:currentColor}
+.scrum-ui .sc-switch {width:24px;height:14px;border-radius:20px;display:flex;padding:2px;background:var(--sc-muted);transition:background .2s}
+.scrum-ui .sc-switch:after {content:'';width:10px;height:10px;background:var(--sc-bg);border-radius:50%;transition:transform .26s var(--sc-ease)}
+.scrum-ui .sc-hdt[data-on="true"] .sc-switch {background:var(--sc-blue)}
+.scrum-ui .sc-hdt[data-on="true"] .sc-switch:after {transform:translateX(10px)}
+.scrum-ui .sc-hdt[data-on="true"] {color:var(--sc-blue);border-color:color-mix(in srgb,currentColor 24%,transparent)}
+.scrum-ui .sc-hdt[data-on="false"] {color:var(--sc-muted)}
+.scrum-ui .sc-brief {display:none}
+.scrum-ui .sc-count {font-size:12px;font-weight:650}
+.scrum-ui.sc-header .sc-alert {position:absolute;z-index:3;top:calc(100% + 6px);right:0;width:min(320px,80vw);white-space:normal;box-shadow:0 5px 20px #0002}
+@media(max-width:1680px){
+ .scrum-ui .sc-connection .sc-full {display:none}
+ .scrum-ui .sc-brief {display:inline}
+}
+@media(max-width:1320px){
+ .scrum-ui .sc-open .sc-full,.scrum-ui .sc-brief {display:none}
+ .scrum-ui.sc-header button {padding-inline:6px}
+ .scrum-ui.sc-header,.scrum-ui .sc-controls {gap:4px}
+}
+@media(max-width:470px){
+ .scrum-ui.sc-header .sc-connection {padding:0}
+ .scrum-ui.sc-header .sc-count,.scrum-ui.sc-header .sc-hdt svg,.scrum-ui.sc-header .sc-switch {display:none}
+ .scrum-ui.sc-header button {padding-inline:5px}
+ .scrum-ui.sc-header .sc-open {min-width:30px}
+}
+@media(max-width:355px){
+ .scrum-ui.sc-header {gap:3px}
+ .scrum-ui.sc-header .sc-hdt {font-size:11px;padding-inline:4px}
+}
+.scrum-ui.sc-monitor {
+ container:scrum / inline-size;display:flex;flex-direction:column;
+ width:100%;height:100%;min-height:0;overflow:hidden;background:var(--sc-bg);
+}
+.scrum-ui .sc-tabs {
+ position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;
+ margin-inline:var(--sc-pad);border-bottom:1px solid var(--sc-line);padding:6px 0;
+}
+.scrum-ui .sc-tabs:after {
+ content:'';position:absolute;bottom:-1px;left:0;height:2px;width:calc(100% / 3);
+ transform:translateX(calc(100% * var(--tab)));background:var(--sc-blue);
+ transition:transform .38s var(--sc-ease);border-radius:4px;
+}
+.scrum-ui .sc-tabs button {padding:6px 2px;color:var(--sc-muted);font-size:14px;gap:6px;white-space:nowrap}
+.scrum-ui .sc-tabs button[aria-selected="true"] {color:var(--sc-blue);font-weight:650}
+.scrum-ui .sc-tabs .sc-dot {width:6px;height:6px}
+.scrum-ui .sc-scroll {overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;scroll-padding-block:16px}
+.scrum-ui .sc-scroll:focus-visible {outline-offset:-3px}
+.scrum-ui .sc-body,.scrum-ui.sc-settings {display:flex;flex-direction:column;gap:var(--sc-gap)}
+.scrum-ui .sc-body {padding:24px var(--sc-pad) 36px;margin-inline:auto;max-width:840px;animation:sc-reveal .38s var(--sc-ease)}
+.scrum-ui .sc-goal {display:flex;gap:10px;align-items:flex-start}
+.scrum-ui .sc-goal svg {color:var(--sc-blue);margin-top:2px}
+.scrum-ui .sc-goal p {margin-top:3px;white-space:pre-wrap}
+.scrum-ui .sc-link {
+ display:flex;width:100%;justify-content:space-between;text-align:left;
+ background:var(--sc-surface);padding:13px 14px;min-height:48px;border-radius:var(--sc-radius);font-size:14px;
+}
+.scrum-ui .sc-link>svg {color:var(--sc-muted);transition:transform .24s var(--sc-ease)}
+.scrum-ui :is(.sc-local,.sc-route-mode,.sc-backend) {display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-weight:600}
+.scrum-ui :is(.sc-local,.sc-route-mode,.sc-backend)>svg {color:var(--sc-blue)}
+.scrum-ui .sc-local .sc-muted,.scrum-ui .sc-backend .sc-muted {font-weight:450}
+.scrum-ui .sc-number {font-size:13px;font-weight:600;background:var(--sc-wash);color:var(--sc-blue);border-radius:6px;padding:2px 7px}
+.scrum-ui .sc-filters {display:flex;flex-wrap:wrap;gap:4px}
+.scrum-ui .sc-filters button {min-height:36px;font-size:13px;color:var(--sc-muted);padding:7px 10px}
+.scrum-ui .sc-filters [aria-pressed="true"] {background:var(--sc-wash);color:var(--sc-blue)}
+.scrum-ui .sc-worker {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.scrum-ui .sc-worker+.sc-worker {border-top:1px solid var(--sc-line);padding-top:22px}
+.scrum-ui .sc-byline {display:flex;gap:5px 9px;color:var(--sc-muted);align-items:baseline;flex-wrap:wrap;font-size:13px;margin-top:-5px}
+.scrum-ui .sc-byline span:first-child {font-weight:550;color:var(--sc-ink)}
+.scrum-ui .sc-evidence {display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--sc-muted);white-space:pre-wrap}
+.scrum-ui .sc-evidence span:last-child {color:var(--sc-ink)}
+.scrum-ui .sc-details {border-top:1px solid var(--sc-line)}
+.scrum-ui summary {display:flex;list-style:none;justify-content:flex-start;font-size:14px;font-weight:550;padding:9px 0;color:var(--sc-blue)}
+.scrum-ui summary::-webkit-details-marker {display:none}
+.scrum-ui summary svg:last-child,.scrum-ui .sc-assignment>svg:last-child {margin-left:auto;transition:transform .25s var(--sc-ease)}
+.scrum-ui details[open] summary svg:last-child,.scrum-ui .sc-assignment[aria-expanded="true"]>svg:last-child {transform:rotate(90deg)}
+.scrum-ui .sc-details dl {animation:sc-reveal .26s var(--sc-ease);font-size:14px}
+.scrum-ui .sc-details dt {font-size:13px;font-weight:600;color:var(--sc-muted);margin-block:10px 4px}
+.scrum-ui .sc-details dd {white-space:pre-wrap}
+.scrum-ui .sc-details code {display:block;font-size:13px;overflow-wrap:anywhere;line-height:1.65}
+.scrum-ui .sc-empty {display:grid;justify-items:center;gap:10px;text-align:center;padding:34px 10px}
+.scrum-ui .sc-empty svg {color:var(--sc-muted);margin-bottom:4px}
+.scrum-ui .sc-empty p {max-width:32ch;font-size:14px;color:var(--sc-muted)}
+.scrum-ui .sc-provider {display:grid;gap:5px;margin-top:-5px}
+.scrum-ui .sc-cache {display:flex;align-items:center;gap:20px;padding-block:6px}
+.scrum-ui .sc-gauge {width:clamp(92px,30cqi,135px);height:auto;color:var(--sc-blue)}
+.scrum-ui .sc-gauge circle:nth-child(2) {transition:stroke-dashoffset .48s var(--sc-ease)}
+.scrum-ui .sc-big {font-weight:630;font-size:clamp(36px,10cqi,48px);letter-spacing:-.055em;line-height:1.2;margin-block:3px}
+.scrum-ui .sc-big small {font-size:.56em;margin-left:4px;letter-spacing:-.03em;color:var(--sc-muted)}
+.scrum-ui .sc-meters {display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:16px;padding:18px 0;border-block:1px solid var(--sc-line)}
+.scrum-ui .sc-meters dt,.scrum-ui .sc-meters span {color:var(--sc-muted);font-size:13px;line-height:1.4}
+.scrum-ui .sc-meters dd {font-size:24px;font-weight:610;letter-spacing:-.04em;margin:3px 0;line-height:1.3}
+.scrum-ui .sc-meters small {font-size:15px;font-weight:500;color:var(--sc-muted);letter-spacing:0}
+.scrum-ui .sc-track {height:6px;border-radius:8px;background:var(--sc-track);overflow:hidden;margin-top:10px}
+.scrum-ui .sc-track span {display:block;transform-origin:left;height:100%;background:var(--sc-blue);transition:transform .26s var(--sc-ease)}
+.scrum-ui .sc-foot {margin-top:-10px}
+.scrum-ui .sc-tools {display:grid;gap:10px}
+.scrum-ui .sc-segment {
+ position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;
+ padding:4px;background:var(--sc-surface);border-radius:var(--sc-radius);
+}
+.scrum-ui .sc-segment:before {
+ content:'';position:absolute;z-index:-1;inset:4px auto 4px 4px;width:calc(50% - 4px);
+ border-radius:9px;background:var(--sc-bg);box-shadow:0 1px 3px #0a20421a,0 0 0 1px var(--sc-line);
+ transition:transform .38s var(--sc-ease);
+}
+.scrum-ui .sc-segment[data-mode="expanded"]:before {transform:translateX(100%)}
+.scrum-ui .sc-segment button {flex-direction:column;gap:3px;min-height:60px;padding:8px 4px}
+.scrum-ui .sc-segment button[aria-pressed="true"] {color:var(--sc-blue);font-weight:630}
+.scrum-ui .sc-segment button span {font-size:13px;color:var(--sc-muted);font-weight:450}
+.scrum-ui.sc-standalone {container:scrum / inline-size;max-width:800px;padding:4px 4px 28px;width:100%}
+.scrum-ui .sc-routing {border-top:1px solid var(--sc-line)}
+.scrum-ui .sc-assignment {display:grid;width:100%;grid-template-columns:minmax(76px,25%) 28px minmax(0,1fr) 16px;
+ gap:10px;min-height:68px;padding:12px 4px;text-align:start;font-size:14px;line-height:1.4}
+.scrum-ui .sc-role {border-bottom:1px solid var(--sc-line)}
+.scrum-ui .sc-wire {width:100%;color:var(--sc-track);transition:color .2s}
+.scrum-ui .sc-assignment>svg:last-child {color:var(--sc-muted)}
+.scrum-ui .sc-assignment[aria-expanded="true"] .sc-wire,
+.scrum-ui .sc-assignment[aria-expanded="true"] .sc-role-name {color:var(--sc-blue)}
+.scrum-ui .sc-assignment[aria-expanded="true"] .sc-wire path {animation:sc-connect .4s var(--sc-ease)}
+.scrum-ui .sc-model {font-weight:560}
+.scrum-ui .sc-model span {display:block;font-size:13px;font-weight:430;margin-top:3px;color:var(--sc-muted)}
+.scrum-ui .sc-edit {display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,30%);gap:8px 12px;padding:5px 3px 14px;animation:sc-reveal .28s var(--sc-ease)}
+.scrum-ui .sc-edit label {font-size:13px;color:var(--sc-muted);font-weight:500}
+.scrum-ui .sc-edit select {
+ display:block;margin-top:5px;width:100%;min-height:44px;appearance:auto;
+ border:1px solid var(--sc-line);padding:8px;font-size:14px;color:var(--sc-ink);
+ background:var(--sc-bg);text-overflow:ellipsis;
+}
+.scrum-ui .sc-edit .sc-row {grid-column:1/-1;font-size:14px}
+.scrum-ui .sc-edit button {color:var(--sc-blue)}
+.scrum-ui .sc-saved {display:flex;gap:5px;align-items:center;color:var(--sc-good);font-size:13px}
+.scrum-ui .sc-saved:not(:empty) {min-height:32px;animation:sc-reveal .24s var(--sc-ease)}
+@container scrum (max-width:430px) {
+ .scrum-ui .sc-body,.scrum-ui .sc-tabs {--sc-pad:18px}
+ .scrum-ui .sc-meters {display:grid;grid-template-columns:1fr;gap:14px}
+ .scrum-ui .sc-meters>div {display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px}
+ .scrum-ui .sc-meters dt {flex:1;font-size:14px}
+ .scrum-ui .sc-meters dd {font-size:21px;margin:0}
+ .scrum-ui .sc-meters span {font-size:12px}
+ .scrum-ui .sc-meters .sc-track {flex-basis:100%;margin-top:5px;height:4px}
+ .scrum-ui .sc-assignment {grid-template-columns:minmax(78px,27%) 18px minmax(0,1fr) 16px;gap:7px}
+ .scrum-ui .sc-edit {grid-template-columns:1fr}
+ .scrum-ui .sc-cache {gap:14px}
+ .scrum-ui .sc-tabs button {font-size:13px;gap:4px}
+ .scrum-ui .sc-tabs button svg {width:16px}
+}
+@container scrum (max-width:330px) {
+ .scrum-ui .sc-body,.scrum-ui .sc-tabs {--sc-pad:12px}
+ .scrum-ui .sc-tabs button svg,.scrum-ui .sc-wire {display:none}
+ .scrum-ui .sc-assignment {grid-template-columns:29% minmax(0,1fr) 16px}
+ .scrum-ui .sc-meters>div>span {flex-basis:100%}
+ .scrum-ui .sc-gauge {width:76px}
+ .scrum-ui .sc-segment button {font-size:14px}
+}
+@media (hover:hover) {
+ .scrum-ui :is(button,summary):not(:disabled):hover {background-color:var(--sc-wash)}
+ .scrum-ui .sc-link:hover>svg {transform:translateX(2px)}
+ .scrum-ui .sc-assignment:hover .sc-wire {color:var(--sc-blue)}
+ .scrum-ui .sc-hdt[data-on="true"]:hover {color:var(--sc-bad);background-color:color-mix(in srgb,var(--sc-bad) 8%,transparent)}
+ .scrum-ui .sc-hdt[data-on="true"]:hover .sc-switch {background:var(--sc-bad)}
+}
+@media (pointer:coarse) {
+ .scrum-ui .sc-filters button,.scrum-ui .sc-alert button {min-height:44px;min-width:44px}
+ .scrum-ui.sc-header button {min-height:40px;min-width:40px}
+}
+@keyframes sc-reveal {from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sc-connect {from{stroke-dasharray:28;stroke-dashoffset:28}to{stroke-dasharray:28;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce) {
+ .scrum-ui *,.scrum-ui *:before,.scrum-ui *:after {animation:none!important;transition:none!important}
+ .scrum-ui button:not(:disabled):active,.scrum-ui .sc-link:hover>svg {transform:none}
+}
+@media (forced-colors:active) {
+ .scrum-ui [aria-pressed="true"],.scrum-ui [aria-selected="true"] {outline:2px solid Highlight;outline-offset:-4px}
+ .scrum-ui .sc-gauge circle:nth-child(2) {stroke:Highlight}
+}
+`;
+
+  // client-source.js
+  var ns = "scrum.ui";
+  var tabId = "dsh-plugin-scrum.monitor";
+  var codec2 = { mode: "strict", create: () => external_exports.unknown(), typeSymbol: "dsh-plugin-scrum#json" };
+  var parameter = (name, lookup = false) => ({
+    name,
+    wire: lookup ? "agentId" : name,
+    source: lookup ? "lookup" : "json",
+    ...lookup ? { lookup: "agent" } : {},
+    codec: {
+      mode: "strict",
+      typeSymbol: "dsh-plugin-scrum#" + name,
+      create: () => name === "body" ? external_exports.object({ role: external_exports.string(), reset: external_exports.boolean(), model: external_exports.unknown() }).strict() : external_exports.string()
+    }
+  });
+  var descriptors = [
+    ["snapshot", [parameter("agent", true)]],
+    ["action", [parameter("agent", true), parameter("verb")]],
+    ["settings", []],
+    ["saveModel", [parameter("body")]]
+  ].map(([method, parameters]) => ({
+    id: "dsh-plugin-scrum#scrumUi/" + method,
+    service: "scrumUi",
+    namespace: "scrumUi",
+    method,
+    invocation: { kind: "direct" },
+    ...parameters.some((p) => p.lookup) ? { scope: { context: "agent", wire: "agentId" } } : {},
+    parameters,
+    result: codec2
+  }));
+  window.__ModuleLoader__.load({ id: "dsh-plugin-scrum", factory(require2) {
+    const React = require2("react");
+    return { inject: ["slots", "remote", "locale", "sidebarRight", "sidebarRightTabs"], async apply(ctx) {
+      ctx.effect(() => ctx.locale.register(ns, messages));
+      const unmount = await ctx.remote.$mount({ package: "dsh-plugin-scrum", descriptors });
+      ctx.effect(() => unmount);
+      ctx.inject(["remote.scrumUi"], (ctx2) => {
+        const stores = /* @__PURE__ */ new Map();
+        function useSession(id) {
+          const store = React.useMemo(() => {
+            if (!stores.has(id)) {
+              if (stores.size >= 32) for (const [key, candidate] of stores) {
+                if (candidate.isIdle()) {
+                  candidate.dispose();
+                  stores.delete(key);
+                }
+                if (stores.size < 32) break;
+              }
+              stores.set(id, createSessionStore(id, ctx2.remote.scrumUi));
+            }
+            return stores.get(id);
+          }, [id]);
+          return { ...React.useSyncExternalStore(store.subscribe, store.getSnapshot), store };
+        }
+        ctx2.effect(() => () => {
+          for (const store of stores.values()) store.dispose();
+          stores.clear();
+        });
+        if (typeof document !== "undefined") ctx2.effect(() => {
+          const sheet = document.createElement("style");
+          sheet.textContent = styles;
+          document.head.append(sheet);
+          return () => sheet.remove();
+        });
+        const { Header, Monitor, Settings } = createScrumViews(React, ctx2, useSession);
+        const register = (name, options, component) => ctx2.effect(() => ctx2.slots.inject(name, () => ctx2.slots.register({ name, locale: ns, ...options }, component)));
+        register("conversation.session.header.actions", { id: "scrum-status", order: 40 }, Header);
+        ctx2.effect(() => ctx2.sidebarRightTabs.register({
+          id: tabId,
+          kind: "scrum",
+          title: () => ctx2.locale.bind(ns)("title"),
+          guide: [{ id: "scrum", order: 40, title: () => ctx2.locale.bind(ns)("title"), description: () => ctx2.locale.bind(ns)("open") }]
+        }));
+        register("sidebar.right.pane.tab", { key: tabId }, Monitor);
+        register("plugins.bundle.config", { key: "dsh-plugin-scrum" }, Settings);
+      });
     } };
   } });
 })();
