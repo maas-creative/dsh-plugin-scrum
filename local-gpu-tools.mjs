@@ -2,16 +2,17 @@ import {agentRole} from './agent-role.mjs';
 import {resolveRole} from './roles.mjs';
 
 const common='read glob grep pwd ls skill todo_write todowrite ask_user_question enter_plan_mode exit_plan_mode goal scrum_status scrum_report session_search memory_search'.split(' ');
-const coding='bash write edit apply_patch hashline_read hashline_edit lsp_diagnostics look_at'.split(' ');
+const coding='bash write edit apply_patch hashline_read hashline_edit look_at'.split(' ');
 const research='web_search web_fetch fetch_content get_search_content project_search look_at'.split(' ');
 const delegation='subagent subagent_fork send_message interrupt_agent list_agents wait_agent task task_create task_get task_list task_update background_output background_cancel workpool call_omo_agent native_workflow scrum_review scrum_verify_goal team_create team_list team_get team_send team_messages team_shutdown team_delete'.split(' ');
 const visual=new Set(['designer','front-end-engineer','multimodal-looker']);
+const diagnostics=new Set(['executor','front-end-engineer','designer','reviewer','validator']);
 const readers=new Set(['researcher','librarian','explore','reviewer','architect','validator','plan-reviewer','plan-consultant']);
 
 export function localToolNames(role, extra=[]) {
  const canonical=resolveRole(role);
  const work=readers.has(canonical)?(canonical==='validator'?['bash']:[]):coding;
- return new Set([...common,...work,...research,...delegation,...(visual.has(canonical)?['computer','computer_stop']:[]),...extra]);
+ return new Set([...common,...work,...research,...delegation,...(diagnostics.has(canonical)?['lsp_diagnostics']:[]),...(visual.has(canonical)?['computer','computer_stop']:[]),...extra]);
 }
 
 const selectedTools=new WeakMap();
@@ -33,7 +34,7 @@ export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Obj
  const refresh=(agent,status,route)=>{
   release(agent);
   if(status!=='running'||expanded.has(agent)||!isLocal(route?.provider,route?.model))return;
-  const selected=localToolNames(agentRole(agent),[...extra,...(selectedTools.get(agent)||[])]);
+  const selected=localToolNames(agentRole(agent,'main'),[...extra,...(selectedTools.get(agent)||[])]);
   // Scope-native masks intersect with existing permissions and preserve scoped tools.
   const allow=ctx.tools.schemas().map(tool=>tool.name).filter(name=>name!=='run_code'&&selected.has(name));
   active.set(agent,agent.ctx.tools.restrict({allow}));

@@ -15,6 +15,7 @@ const native=join(dirname(createRequire(import.meta.url).resolve('@deepseek-ai/d
 const home=dir+'/dsh';
 mkdirSync(home,{recursive:true});
 const seen=[],listing=[],requestHeaders=[];
+const standardCompact=standard&&compact;
 const advertised=[{id:'fixture'},...(multiple?[{id:'muse-render'}]:[])];
 writeFileSync(join(dir,'fixture-data.txt'),'SDK_NATIVE_READ_FIXTURE_721');
 const server=createServer(async(req,res)=>{
@@ -49,8 +50,9 @@ const compactionConfig=standard?'':`- id: compaction-basic
   disabled: true
 `;
 const witness=join(dir,'witness.mjs'),proof=join(dir,'witness.json');
-if(standard&&compact)writeFileSync(witness,`
+if(standard)writeFileSync(witness,`
 import {writeFileSync} from 'node:fs';
+import {roles,localGpuPreset} from ${JSON.stringify(new URL('../roles.mjs',import.meta.url).href)};
 import {resolveWorkerRoute} from ${JSON.stringify(new URL('../models.mjs',import.meta.url).href)};
 export const inject=['llm','compaction'];
 export function apply(ctx){
@@ -62,12 +64,14 @@ export function apply(ctx){
    const models=await ctx.llm.discoverModels('llm-pi-ai',{provider:'workstation',baseURL:${JSON.stringify(baseURL)},api:'openai-completions'});
    const designer=resolveWorkerRoute({parentAgent:agent,role:'designer'});
    const executor=resolveWorkerRoute({parentAgent:agent,role:'executor'});
-   writeFileSync(${JSON.stringify(proof)},JSON.stringify({models:models.map(item=>item.id),designer,executor,pressure:ctx.compaction.compactPressure.name}));
+   const allRoles=[...new Set([...Object.keys(roles),...Object.values(localGpuPreset).flatMap(preset=>preset.roles)])];
+   const allRoutes=allRoles.map(role=>resolveWorkerRoute({parentAgent:agent,role}));
+   writeFileSync(${JSON.stringify(proof)},JSON.stringify({models:models.map(item=>item.id),designer,executor,allRoutes,pressure:ctx.compaction.compactPressure.name}));
   })();
  });
 }
 `);
-const witnessPlugin=standard&&compact?`    - id: local-fixture-witness
+const witnessPlugin=standard?`    - id: local-fixture-witness
       name: ${JSON.stringify(witness)}
 `:'';
 const ready=join(dir,'ready'),readyPlugin=join(dir,'ready.mjs');
@@ -127,7 +131,7 @@ ${compactionPlugin}    - id: scrum
             enabled: false
 ${localConfig}
 ${witnessPlugin}${readyEntry}`);
-const child=spawn(process.execPath,[native,'--profile','sdk','--patch',patch],{cwd:dir,env:{...process.env,DSH_HOME:home,DSH_WORK_CWD:dir,DSH_SCRUM_SOCKET:'',DSH_SCRUM_TOKEN:'',SCRUM_FIXTURE_KEY:'fixture-only-key'},stdio:['pipe','pipe','pipe']});
+const child=spawn(process.execPath,[native,'--profile','sdk','--patch',patch],{cwd:dir,env:{...process.env,HOME:home,DSH_HOME:home,DSH_WORK_CWD:dir,DSH_SCRUM_SOCKET:'',DSH_SCRUM_TOKEN:'',SCRUM_FIXTURE_KEY:'fixture-only-key'},stdio:['pipe','pipe','pipe']});
 const pending=new Map();
 let stderr='',buffer='',reply=false,signalReply;
 const replyReceived=new Promise(resolve=>signalReply=resolve);
@@ -155,7 +159,7 @@ const end=new Promise((_,reject)=>{
  stopped.then(([code])=>reject(Error('native DSH exited '+code)));
 });
 let timer;
-const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('native smoke timed out')),18000);});
+const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('native smoke timed out')),26000);});
 try{
  await Promise.race([(async()=>{
   for(let attempt=0;attempt<500&&!existsSync(ready);attempt++)await new Promise(resolve=>setTimeout(resolve,10));
@@ -171,19 +175,27 @@ try{
    assert.equal(turns,2);
   }
  })(),end,timeout]);
- assert.equal(seen.length,standard&&compact?3:2);
+ assert.equal(seen.length,standardCompact?3:2);
  if(standard){
   for(const headers of requestHeaders)assert.equal(headers.authorization,authenticated?'Bearer fixture-only-key':undefined);
  }
- if(standard&&compact){
+ if(standard){
   const witness=JSON.parse(readFileSync(proof,'utf8'));
   assert.deepEqual(witness.models,advertised.map(model=>model.id));
   assert.equal(witness.designer.model,multiple?'muse-render':'fixture');
   assert.equal(witness.executor.model,'fixture');
-  assert.equal(witness.pressure,'scrumLocalPressure');
+  if(compact)assert.equal(witness.pressure,'scrumLocalPressure');
+  else assert.notEqual(witness.pressure,'scrumLocalPressure');
+  if(!multiple)for(const route of witness.allRoutes)assert.deepEqual([route.provider,route.model],['workstation','fixture']);
   assert.deepEqual(listing,[authenticated?'Bearer fixture-only-key':undefined]);
  }
 
+ if(standardCompact){
+  const names=seen[0].tools.map(tool=>tool.function.name);
+  assert.equal(names.length,44);
+  for(const name of ['read','edit','bash','subagent','list_agents'])assert.ok(names.includes(name),name);
+  assert.ok(!names.includes('lsp_diagnostics'));
+ }
  if(!standard){assert.equal(seen[0].reasoning_effort,'low');assert.equal(seen[1].reasoning_effort,'low');}
  assert.ok(seen[1].messages.some(message=>message.role==='tool'&&JSON.stringify(message).includes('SDK_NATIVE_READ_FIXTURE_721')));
  for(const request of seen.slice(1))assert.deepEqual(request.tools,seen[0].tools);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bindAgentRole} from '../agent-role.mjs';
-import {keepLocalGpuTools,registerLocalGpuToolCatalog} from '../local-gpu-tools.mjs';
+import {keepLocalGpuTools,localToolNames,registerLocalGpuToolCatalog} from '../local-gpu-tools.mjs';
 
 test('local masks are role-specific and expansion leaves prior permissions intact',()=>{
  const names=['read','bash','write','web_search','subagent','memory_projection','run_code'];
@@ -38,4 +38,14 @@ test('local masks are role-specific and expansion leaves prior permissions intac
  assert.equal(command.handler({agent,rawInput:'expanded'}).kind,'success');
  hooks.get('agent/status')({agent,status:'running'});
  assert.deepEqual(visible(),[...prior]);
+});
+
+
+test('compact main delegates language-server diagnostics to specialist roles with explicit access available',()=>{
+ assert.ok(localToolNames('main').has('wait_agent'));
+ assert.ok(!localToolNames('main').has('lsp_diagnostics'));
+ for(const role of ['executor','front-end-engineer','designer','reviewer','validator']){
+  assert.ok(localToolNames(role).has('lsp_diagnostics'),role);
+ }
+ assert.ok(localToolNames('main',['lsp_diagnostics']).has('lsp_diagnostics'));
 });
