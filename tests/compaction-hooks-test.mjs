@@ -108,3 +108,24 @@ test('concurrent pressure checks do not start overlapping compactions during coo
  engine.triggers=new WeakMap();engine.pressureInFlight=new WeakSet();engine.lastPressure=new WeakMap();engine.cacheDeferred=new WeakSet();engine.lastPressure.set(agent,Date.now());engine.safeDuringCooldown=()=>new Promise(resolve=>{release=()=>resolve(false)});engine.deferWarmPressure=async()=>false;engine.compactWithBoundedInput=async()=>{calls++;return {compacted:true}};
  const first=engine.compactIfNeeded(agent,'pressure',new AbortController().signal);assert.equal(await engine.compactIfNeeded(agent,'pressure',new AbortController().signal),null);release();assert.deepEqual(await first,{compacted:true});assert.equal(calls,1);
 });
+
+test('Scrum compaction validates its own settings without passing them to the native configuration',()=>{
+ const config=Object.freeze({
+  auto:false,preserveKvCache:false,preferWorkRouteForSummary:false,
+  deferWarmCache:false,allowAllCacheDeferRoutes:false,
+ });
+ const ctx={get(){},reflect:{provide(){}}};
+ const validate=ScrumCompactionEngine.Config['~standard'].validate;
+ const result=validate(config);
+ assert.equal(result.issues,undefined);
+ const engine=new ScrumCompactionEngine(ctx,result.value);
+ assert.equal(engine.ctx,ctx);
+ for(const key of ['preferWorkRouteForSummary','deferWarmCache','allowAllCacheDeferRoutes']){
+  assert.equal(engine[key],false);
+  assert.equal(engine.config[key],undefined);
+ }
+ assert.equal(engine.config.preserveKvCache,undefined);
+ assert.equal(config.preserveKvCache,false);
+ assert.match(validate({...config,unknownFlag:true}).issues[0].message,/unknownFlag/);
+ assert.throws(()=>new ScrumCompactionEngine(ctx,{...config,unknownFlag:true}),/unknownFlag/);
+});

@@ -84,6 +84,18 @@ const compactionOptions=z.object({
  preferWorkRouteForSummary:z.boolean().optional(),
 });
 
+const nativeOptions=new Set(['thresholdRatio','headroomTokens','retainRatio','retainTokens','summarizationProvider','summarizationModel','maxTokens','compactionRetries','maxOverflowRetries','modelPolicies','auto']);
+function splitCompactionOptions(config) {
+ if(config!==undefined&&(config===null||typeof config!=='object'||Array.isArray(config)))throw Error('Compaction settings must be an object');
+ const native={},extra={};
+ for(const [key,value] of Object.entries(config??{})){
+  if(Object.hasOwn(compactionOptions.shape,key))extra[key]=value;
+  else if(nativeOptions.has(key))native[key]=value;
+  else throw Error('Unknown compaction setting: '+key);
+ }
+ return {native,extra};
+}
+
 export class ScrumCompactionEngine extends BasicCompactionEngine {
  static inject=[...new Set([...BasicCompactionEngine.inject,'sessionProjections'])];
  static Config={
@@ -91,15 +103,17 @@ export class ScrumCompactionEngine extends BasicCompactionEngine {
    version:1,
    vendor:'scrum',
    validate(value){
-    const native=BasicCompactionEngine.Config['~standard'].validate(value);
+    let parts;
+    try{parts=splitCompactionOptions(value)}catch(error){return {issues:[{message:error.message}]}}
+    const native=BasicCompactionEngine.Config['~standard'].validate(parts.native);
     if(native.issues)return native;
-    const extra=compactionOptions['~standard'].validate(value??{});
+    const extra=compactionOptions['~standard'].validate(parts.extra);
     return extra.issues?extra:{value:{...native.value,...extra.value}};
    },
   },
  };
  constructor(ctx,config={}){
-  const normalized={...config};
+  const {native:normalized}=splitCompactionOptions(config);
   if(normalized.thresholdRatio===undefined)normalized.thresholdRatio=DEFAULT_THRESHOLD_RATIO;
   const policies=Array.isArray(normalized.modelPolicies)?normalized.modelPolicies.map(p=>({...p})):[];
   if(normalized.maxTokens===undefined&&!policies.some(p=>p.provider===GLM_DEFAULT_ROUTE.provider&&p.model===GLM_DEFAULT_ROUTE.model)){

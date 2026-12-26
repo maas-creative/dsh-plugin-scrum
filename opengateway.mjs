@@ -24,6 +24,14 @@ export async function registerOpenGateway(ctx,{config={},env=process.env,authPat
  const directory=ctx.llm.registerConfigurableProviders([{provider:'opengateway',displayName:p.name,settingsNs:'scrum',settingsPath:['provider','opengateway'],declared:true}]),registration=ctx.llm.registerAdapter(['opengateway'],adapter);ctx.effect?.(()=>()=>{registration();directory()});return {registered:true,config:resolved,adapter};
 }
 
+class LocalGpuAdapter extends GatewayAdapter {
+ modelInfo(...args){
+  const info=super.modelInfo(...args);
+  // Existing Scrum selections use off; on disabled models this is a wire no-op.
+  return info.reasoning?info:{...info,reasoning:{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'}};
+ }
+}
+
 const localProvidersByAdapter=new WeakMap();
 
 export function localGpuProviderConfig(ctx,provider) {
@@ -43,6 +51,23 @@ function localHostname(host) {
  return /^[a-z0-9-]+$/.test(name)||/\.(?:local|internal|ts\.net)$/.test(name);
 }
 
+const offOnly={minimal:null,low:null,medium:null,high:null,xhigh:null,max:null};
+function localReasoning({reasoning,reasoningEfforts,thinkingLevelMap}) {
+ if(reasoning!==undefined&&typeof reasoning!=='boolean')throw Error('Local reasoning must be a boolean');
+ if(reasoning===false||reasoningEfforts===false)return {reasoning:false};
+ if(reasoningEfforts!==undefined&&!record(reasoningEfforts))throw Error('Local reasoningEfforts must be a level mapping or false');
+ if(thinkingLevelMap!==undefined&&!record(thinkingLevelMap))throw Error('Local thinkingLevelMap must be a level mapping');
+ const implicit=reasoning===true&&reasoningEfforts===undefined&&thinkingLevelMap===undefined?{low:'low',medium:'medium',high:'high'}:{};
+ const declared={...implicit,...reasoningEfforts,...thinkingLevelMap};
+ for(const [level,value] of Object.entries(declared)){
+  if(level!=='off'&&!Object.hasOwn(offOnly,level)||value!==null&&(typeof value!=='string'||!value.trim()))
+   throw Error('Invalid local reasoning level: '+level);
+ }
+ // Keep the pre-existing off selection available on unspecified local routes.
+ if(declared.off===null)delete declared.off;
+ return {reasoning:true,thinkingLevelMap:{...offOnly,...declared}};
+}
+
 export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}={}) {
  const {createLocalGpuApi}=await import('./local-gpu-transport.mjs');
  const profiles=new Map(), transports=new Map(), keys=new Map(), endpoints=new Set();
@@ -56,13 +81,13 @@ export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}
   endpoints.add(baseURL);
   if(!Array.isArray(config.models)||!config.models.length) throw Error('Local GPU models must be declared');
   const ids=new Set();
-  const models=config.models.map(({id,preset,name,contextWindow,maxTokens,input,compat,thinkingLevelMap})=>{
+  const models=config.models.map(({id,preset,name,contextWindow,maxTokens,input,compat,reasoning,reasoningEfforts,thinkingLevelMap})=>{
    if(typeof id!=='string'||!id||ids.has(id)||!Number.isSafeInteger(contextWindow)||!Number.isSafeInteger(maxTokens)||maxTokens<1||contextWindow<=maxTokens)
     throw Error('Local GPU model requires a unique id and explicit context and completion limits');
    ids.add(id);
    const entry=preset&&Object.hasOwn(localGpuPreset,preset)?localGpuPreset[preset]:null;
    if(preset&&!entry)throw Error('Unknown Scrum local GPU preset');
-   return {id,name:name||entry?.name||id,api:'openai-completions',provider,baseUrl:baseURL,compat:{supportsReasoningEffort:Boolean(thinkingLevelMap),supportsDeveloperRole:false,supportsUsageInStreaming:true,...config.compat,...compat},reasoning:true,thinkingLevelMap:{minimal:null,low:null,medium:null,high:null,xhigh:null,max:null,...thinkingLevelMap},input:input||entry?.input||['text'],contextWindow,maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}};
+   return {id,name:name||entry?.name||id,api:'openai-completions',provider,baseUrl:baseURL,compat:{supportsReasoningEffort:Boolean(reasoning===true||thinkingLevelMap||reasoningEfforts),supportsDeveloperRole:false,supportsUsageInStreaming:true,...config.compat,...compat},...localReasoning({reasoning,reasoningEfforts,thinkingLevelMap}),input:input||entry?.input||['text'],contextWindow,maxTokens,cost:{input:0,output:0,cacheRead:0,cacheWrite:0}};
   });
   const api=createLocalGpuApi(openAICompletionsApi(),config);
   const piProvider=createProvider({id:provider,name:provider,baseUrl:baseURL,auth:{apiKey:{name:provider,resolve:async({credential})=>({auth:credential?.key?{apiKey:credential.key}:{},source:provider})}},models,api});
@@ -71,8 +96,12 @@ export async function registerLocalGpuGateway(ctx,{providers={},env=process.env}
   keys.set(provider,config.apiKeyEnv);
  }
  if(!profiles.size) return {registered:false};
- const adapter=new GatewayAdapter({
+ const adapter=new LocalGpuAdapter({
   profiles:()=>profiles,
+  prepareHeaders:(request,headers)=>{
+   if(request.purpose==='session-title')headers.set('x-scrum-internal-purpose','session-title');
+   return headers;
+  },
   resolveApiKey:async provider=>{
    const variable=keys.get(provider);
    if(variable&&!env[variable]) throw new LlmError('Local GPU credential unavailable','MISSING_CREDENTIAL');

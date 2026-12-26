@@ -40,6 +40,14 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
    {id:'review-model',preset:'edama',contextWindow:262144,maxTokens:4096},
    {id:'visual-model',preset:'muse',contextWindow:32768,maxTokens:2048},
   ]},
+  'local-pair':{baseURL:'http://127.0.0.1:'+server.address().port+'/pair/v1',concurrency:2,slots:2,timeoutMs:500,models:[
+   {id:'executor-model',contextWindow:32768,maxTokens:2048},
+   {id:'mapped-thinking',reasoningEfforts:{off:null,low:'mapped-low'},thinkingLevelMap:{low:'wire-low'},contextWindow:32768,maxTokens:2048},
+   {id:'no-thinking',reasoning:false,thinkingLevelMap:{low:'low'},contextWindow:32768,maxTokens:2048},
+  ]},
+  'local-triple':{baseURL:'http://127.0.0.1:'+server.address().port+'/triple/v1',concurrency:3,slots:3,timeoutMs:500,models:[
+   {id:'executor-model',contextWindow:32768,maxTokens:2048},
+  ]},
   'local-second':{baseURL:'http://127.0.0.1:'+server.address().port+'/second/v1',concurrency:2,slots:1,timeoutMs:400,models:[
    {id:'executor-model',preset:'flash',contextWindow:65536,maxTokens:4096},
   ]},
@@ -48,7 +56,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const request=async(task,role='executor',signal,overrides)=>{
   const route=resolveWorkerRoute({env,role,...overrides});
   const chunks=[];
-  for await(const chunk of adapters.get(route.provider).stream({...route,signal,sessionId:overrides?.sessionId??'fixture-session',messages:[
+  for await(const chunk of adapters.get(route.provider).stream({...route,signal,purpose:overrides?.purpose,sessionId:overrides?.sessionId??'fixture-session',messages:[
    {role:'system',content:[{type:'text',text:overrides?.system??'Shared private prefix'}]},
    {role:'user',content:[{type:'text',text:task}]},
   ]}))chunks.push(chunk);
@@ -120,6 +128,55 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
   'local-invalid':{baseURL:'https://api.openai.com/v1',models:[{id:'fixture',contextWindow:32768,maxTokens:2048}]},
  }}),/Invalid local GPU base URL/);
 
+ const pair={model:'local-pair/executor-model'};
+ const title={...pair,purpose:'session-title'};
+ const offset=seen.length;
+ const main=request('isolated',undefined,undefined,pair);
+ const auxiliary=request('isolated',undefined,undefined,title);
+ await Promise.all([main,auxiliary]);
+ const [primary,helper]=seen.slice(offset).sort((a,b)=>a.payload.id_slot-b.payload.id_slot);
+ // Identical prompt and model would have had the same previous hash/slot.
+ assert.deepEqual(primary.payload.messages,helper.payload.messages);
+ assert.deepEqual([primary.payload.id_slot,helper.payload.id_slot],[0,1]);
+ assert.notEqual(primary.payload.prompt_cache_key,helper.payload.prompt_cache_key);
+ assert.equal(helper.headers['x-scrum-internal-purpose'],undefined);
+ assert.equal(helper.payload.cache_prompt,true);
+ assert.equal(metrics()['local-pair'].peak,2);
+ await request('unassigned title',undefined,undefined,{purpose:'session-title'});
+ assert.equal(seen.at(-1).payload.id_slot,undefined);
+ assert.equal(seen.at(-1).payload.cache_prompt,false);
+ await request('one-slot title','architect',undefined,{purpose:'session-title'});
+ assert.equal(seen.at(-1).payload.id_slot,0);
+ assert.equal(seen.at(-1).payload.cache_prompt,false);
+ const owner=new AbortController(),waiter=new AbortController();
+ const primaryStopped=assert.rejects(request('stall',undefined,owner.signal,pair));
+ for(let i=0;i<50&&seen.at(-1).task!=='stall';i++)await delay(2);
+ assert.equal(seen.at(-1).task,'stall');
+ const queued=assert.rejects(request('queued',undefined,waiter.signal,pair));
+ waiter.abort();
+ await queued;
+ assert.equal(seen.some(row=>row.task==='queued'),false);
+ assert.match(await request('title while main active',undefined,undefined,title),/reply title while main active/);
+ owner.abort();
+ await primaryStopped;
+ assert.match(await request('main released',undefined,undefined,pair),/reply main released/);
+ await assert.rejects(request('fail',undefined,undefined,pair));
+ assert.match(await request('main after HTTP failure',undefined,undefined,pair),/reply main after HTTP failure/);
+ await request('wire reasoning override',undefined,undefined,{model:'local-pair/mapped-thinking',reasoningEffort:'low'});
+ assert.equal(seen.at(-1).payload.reasoning_effort,'wire-low');
+ await request('explicitly disabled',undefined,undefined,{model:'local-pair/no-thinking'});
+ assert.equal(seen.at(-1).payload.reasoning_effort,undefined);
+ const disabled=(await adapters.get('local-pair').prepareCall('local-pair','no-thinking')).model;
+ assert.deepEqual(disabled.reasoning.efforts.map(option=>option.id),['off']);
+ await assert.rejects(request('unsupported',undefined,undefined,{model:'local-pair/no-thinking',reasoningEffort:'low'}),/does not support reasoning effort/);
+ const ordinary=(await adapters.get('local-pair').prepareCall('local-pair','executor-model')).model;
+ assert.deepEqual(ordinary.reasoning.efforts.map(option=>option.id),['off']);
+
+ const triple={model:'local-triple/executor-model'};
+ await request('triple main',undefined,undefined,triple);
+ assert.ok([0,1].includes(seen.at(-1).payload.id_slot));
+ await request('triple helper',undefined,undefined,{...triple,purpose:'session-title'});
+ assert.equal(seen.at(-1).payload.id_slot,2);
  // Compare the same four concurrent prompts on the ordinary ungated carrier.
  peak=0;
  const before=seen.length;

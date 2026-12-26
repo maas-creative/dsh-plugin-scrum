@@ -48,6 +48,7 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
    const timeout = AbortSignal.timeout(timeoutMs);
    const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
    const started = performance.now();
+   const titleCall=new Headers(options.headers).get('x-scrum-internal-purpose')==='session-title';
    let key, slot, leader=false, admitted=false, first=false, done=false;
    const releaseWarmup = success => {
     if(!leader) return;
@@ -72,10 +73,11 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
       }
       prefix.push(message);
      }
+     const auxiliary=titleCall&&!payload.tools?.length;
      key = createHash('sha256').update(JSON.stringify([
-      model.provider, model.baseUrl, payload.model, prefix, payload.tools, payload.tool_choice
+      auxiliary, model.provider, model.baseUrl, payload.model, prefix, payload.tools, payload.tool_choice
      ])).digest('hex');
-     slot = slots ? Number.parseInt(key.slice(0,8),16)%slots : undefined;
+     slot=slots>=2?(auxiliary?slots-1:Number.parseInt(key.slice(0,8),16)%(slots-1)):slots===1?0:undefined;
      const blocked = () => warming.has(key)||stats.active>=concurrency||occupied.has(slot);
      if(blocked()) stats.waited++;
      while(blocked()) await waitForChange(changes,signal);
@@ -85,7 +87,8 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
       if(previous&&previous!==key)warm.delete(previous);
       slotPrefixes.set(slot,key);
      }
-     if(!(warm.get(key)>performance.now())) {
+     const cachePrompt=!auxiliary||slots>=2;
+     if(cachePrompt&&!(warm.get(key)>performance.now())) {
       leader=true;
       warming.add(key);
       stats.warmups++;
@@ -95,10 +98,11 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
      stats.requests++;
      stats.active++;
      stats.peak=Math.max(stats.peak,stats.active);
-     return {...payload, cache_prompt:true, prompt_cache_key:key, ...(slot===undefined?{}:{id_slot:slot})};
+     return {...payload, cache_prompt:cachePrompt, prompt_cache_key:key, ...(slot===undefined?{}:{id_slot:slot})};
     },
     fetch:(input, init) => {
      const headers = new Headers(init?.headers ?? input?.headers);
+     headers.delete('x-scrum-internal-purpose');
      if(key) {
       headers.set('x-session-affinity',key);
       headers.set('x-scrum-prefix',key);

@@ -1,3 +1,4 @@
+import {registerLocalGpuToolCatalog} from './local-gpu-tools.mjs';
 import {registerScrumUi} from './scrum-ui-host.mjs';
 import {registerScrumPanel} from './scrum-panel.mjs';
 import {registerDeliveryAuthorization} from './delivery-authorization.mjs';
@@ -47,7 +48,10 @@ export const inject=['skills','commands','tools','fs','systemPrompt','sessionPer
 export async function apply(ctx,config={}){
  if(config.standalone===undefined&&!config.runtime&&!config.socket&&!process.env.DSH_SCRUM_SOCKET&&ctx.agents&&ctx.sessions&&ctx.sessionPersistence&&ctx.effect)config={...config,standalone:true};
  if(ctx.llm?.registerAdapter&&ctx.llm?.registerConfigurableProviders)await registerOpenGateway(ctx,{config:config.providerConfig||{}});
- if(config.localGpu?.providers)await registerLocalGpuGateway(ctx,config.localGpu);
+ if(config.localGpu?.providers){
+  await registerLocalGpuGateway(ctx,config.localGpu);
+  registerLocalGpuToolCatalog(ctx,config.localGpu);
+ }
  registerScrumSkills(ctx);
  const lifecycle=ctx.commands&&typeof ctx.on==='function'?registerLifecycle(ctx,config.lifecycle||{}):null;
  if(ctx.skills?.list&&ctx.skills?.get&&ctx.commands?.list)await registerSkillInputs(ctx);
