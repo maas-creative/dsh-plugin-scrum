@@ -14,7 +14,7 @@ test('independent desktop helpers build from shipped source and expose real nati
   const pointer=JSON.parse(await readFile(join(root,'current.json'),'utf8'));assert.equal(pointer.generation,result.buildKey);
   const manifest=JSON.parse(await readFile(join(root,pointer.generation,'provenance.json'),'utf8'));
   for(const [name,path]of Object.entries(manifest.preferredSources)){
-   assert.equal(sha(await readFile(new URL(path,import.meta.url))),manifest.sourceSha256[name]);
+   assert.equal(sha(await readFile(new URL(path,new URL('../',import.meta.url)))),manifest.sourceSha256[name]);
    assert.equal(sha(await readFile(join(root,pointer.generation,`native-${name}`))),manifest.binarySha256[name]);
   }
   const stopRows=execFileSync(join(root,pointer.generation,'native-stop'),['--self-test'],{encoding:'utf8',timeout:10000}).trim().split('\n').map(line=>JSON.parse(line));assert(stopRows.some(row=>row.globalLive&&row.suspended&&row.reason==='ctrl+alt+cmd+escape'));

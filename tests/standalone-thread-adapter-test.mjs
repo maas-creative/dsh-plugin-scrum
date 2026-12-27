@@ -38,3 +38,35 @@ test('fork at a work boundary preserves source model, role and restricted tools'
  try{adapter=await createStandaloneThreadAdapter(ctx,s,{defaultCwd:dir,sdk:{installModelSelection(){},createUserMessage:x=>x,buildForkSeed:()=>[]}});const threads=new ThreadStore(s,adapter),req=(args)=>({method:'thread_create',args,parentSession:'parent'}),source=await threads.handle(req({name:'source',subagent_type:'reviewer',tools:['read']}));s.set('workerModels',{default:{provider:'openai-codex',model:'gpt-6.1-sol',reasoningEffort:'low'}});const fork=await threads.handle(req({name:'fork',fork_from:source.id}));assert.notEqual(fork.sessionId,source.sessionId);assert.deepEqual(fork.model,{provider:'local-glm',model:'glm53-fast',reasoningEffort:'high'});assert.equal(s.setting('scrumThreadRole:'+fork.sessionId),'reviewer');assert.deepEqual(s.setting('scrumThreadTools:'+fork.sessionId),['read']);assert.deepEqual(restrictions.at(-1),{allow:['read','workpool']});await assert.rejects(threads.handle(req({name:'widen',fork_from:source.id,tools:['read','grep']})),/outside/);await assert.rejects(threads.handle(req({name:'role-change',fork_from:source.id,subagent_type:'executor'})),/cannot change/);live.get(source.sessionId).status='running';await assert.rejects(threads.handle(req({name:'busy',fork_from:source.id})),/idle/);
  }finally{await adapter?.close();s.close();rmSync(dir,{recursive:true,force:true})}
 });
+
+test('native thread creation sends the automatic role route to the agent registry',async()=>{
+ const {registerAutomaticWorkerCatalog}=await import('../models.mjs');
+ const dir=mkdtempSync(join(tmpdir(),'thread-automatic-route-'));
+ const store=new Store(join(dir,'db'));
+ const parent={model:{current:()=>({provider:'workstation',model:'fixture',reasoningEffort:'off'})}};
+ const created=[];
+ const agents={
+  get:id=>id==='parent'?parent:undefined,
+  create:async options=>{
+   created.push(options.agentOptions);
+   return {agent:{session:{id:options.sessionId},status:'idle',cancel(){},whenIdle:async()=>{}},dispose:async()=>{}};
+  }
+ };
+ let models=[{id:'fixture'}],adapter;
+ const unregister=registerAutomaticWorkerCatalog(provider=>provider==='workstation'?models:[]);
+ try{
+  adapter=await createStandaloneThreadAdapter({agents,sessions:{flush:async()=>{}}},store,{defaultCwd:dir,sdk:{}});
+  await adapter.create({parentSession:'parent',subagent_type:'designer'});
+  models=[...models,{id:'muse-render'}];
+  await adapter.create({parentSession:'parent',subagent_type:'designer'});
+  await adapter.create({parentSession:'parent',subagent_type:'executor'});
+  assert.deepEqual(created.map(({provider,model})=>[provider,model]),[
+   ['workstation','fixture'],['workstation','muse-render'],['workstation','fixture']
+  ]);
+ }finally{
+  unregister();
+  await adapter?.close();
+  store.close();
+  rmSync(dir,{recursive:true,force:true});
+ }
+});

@@ -8,8 +8,8 @@ import {browserCliOptions} from "../skills/browser/scripts/browser-cli-options.m
 
 test('browser CLI imports do not diagnose, install or wait; help is also inert',()=>{
   for(const name of ['browser-doctor.mjs','browser-install.mjs']) {
-    const path=fileURLToPath(new URL('./skills/browser/scripts/'+name,import.meta.url));
-    const imported=spawnSync(process.execPath,['--input-type=module','-e','await import('+JSON.stringify(new URL('./skills/browser/scripts/'+name,import.meta.url).href)+')'],{encoding:'utf8',timeout:5000});
+    const path=fileURLToPath(new URL('../skills/browser/scripts/'+name,import.meta.url));
+    const imported=spawnSync(process.execPath,['--input-type=module','-e','await import('+JSON.stringify(new URL('../skills/browser/scripts/'+name,import.meta.url).href)+')'],{encoding:'utf8',timeout:5000});
     assert.equal(imported.status,0,imported.stderr);
     assert.equal(imported.stdout,'');
     const help=spawnSync(process.execPath,[path,'--help'],{encoding:'utf8',timeout:5000});

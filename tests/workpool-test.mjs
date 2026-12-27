@@ -50,3 +50,35 @@ test('upstream keyed workpool reuses worker, refuses stale/conflicting yields an
   await assert.rejects(workerYield([{key:'b',data:2}]).then(()=>lead({op:'push',pool_id:pool.pool_id,items:[]})),/no longer accepts/);
  }finally{await poolRuntime?.close();s.close();rmSync(dir,{recursive:true,force:true})}
 });
+
+test('native workpool holds capacity until a started turn becomes idle',async()=>{
+ const dir=mkdtempSync(join(tmpdir(),'workpool-capacity-')),s=new Store(join(dir,'db'));
+ const releases=new Map(),routes=[];
+ const selected={provider:'local-test',model:'fixture',reasoningEffort:'off'};
+ s.set('workerModels',{default:selected});
+ let children=0;
+ const runtime={s,dir,state:()=>({concurrency:2}),threadAdapter:{
+  create:async args=>{routes.push(args.model);return {sessionId:'child-'+(++children),cwd:dir};},
+  send:async()=>({accepted:true}),interrupt:async()=>({stopped:true}),
+ }};
+ const pool=createWorkpoolRuntime(runtime,{waitForIdle:id=>new Promise(resolve=>releases.set(id,resolve))});
+ const handle=args=>pool.handle({args,parentSession:'parent'});
+ try{
+  const {pool_id}=await handle({op:'create',name:'Capacity',mode:'fresh',agent:{category:'general',prompt:'Check items'}});
+  await handle({op:'push',pool_id,items:[{key:'a',input:1},{key:'b',input:2},{key:'c',input:3}]});
+  for(let i=0;i<100&&releases.size<2;i++)await delay(5);
+  await delay(20);
+  assert.equal(releases.size,2);
+  assert.equal(children,2);
+  assert.deepEqual(routes,[selected,selected]);
+  releases.get('child-1')();
+  for(let i=0;i<100&&!releases.has('child-3');i++)await delay(5);
+  assert.equal(children,3);
+  assert.ok(releases.has('child-3'));
+ }finally{
+  for(const release of releases.values())release();
+  await pool.close();
+  s.close();
+  rmSync(dir,{recursive:true,force:true});
+ }
+});

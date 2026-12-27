@@ -1,3 +1,4 @@
+import {routeFromAgent,isLocalGpuProvider} from './models.mjs';
 import {appendScrumEvent,scrumEventType} from './scrum-events.mjs';
 export function todoMutationOperation(previous,selected){
  if(selected.preserved)return 'update';
@@ -14,8 +15,9 @@ export function fanoutReminderState(events){
  }
  return {shown};
 }
-export function fanoutReminderText({delegationForbidden=false}={}){
+export function fanoutReminderText({delegationForbidden=false,localGpu=false}={}){
  const steps=['HardTackle mode is active and this session just initialized or appended its todo list. Before working any todo:','1. SIZE the work: weigh todo count, each task scope and total effort.',delegationForbidden?'2. Human or native role policy forbids delegation. Work directly; identify dependency order and do not create subagents.':'2. COMPUTE the fan-out decision: use explicitly authorized parallel subagents only when independent parts with disjoint write scopes outweigh spawn and coordination overhead; interdependent or trivial parts do not fan out.','3. TELL the user the decision and its concrete reason, including why direct execution fits when delegation is prohibited or not worthwhile.','4. KEEP the todo list fresh: mark start/done as each task transitions, append discovered steps and drop abandoned steps.'];
+ if(localGpu&&!delegationForbidden)steps.push('Keep worker prompts consistent when sharing setup. The local transport queues model requests at the configured GPU capacity and runs a single prefix warmup.');
  return '<system-reminder>\n'+steps.join('\n')+'\nThis reminder grants no delegation or work authority. Respect human stop and existing native permissions.\n</system-reminder>';
 }
 
@@ -34,7 +36,7 @@ export function registerTodoFanout(ctx,{readConfiguration}={}){
   if(!['init','append'].includes(result.operation))return prior;
   if(shown.get(agent)??fanoutReminderState(agent.session.snapshotEvents()).shown)return prior;
   shown.set(agent,true);appendScrumEvent(agent.session,'scrum/todo-fanout',{action:'shown'});
-  const text=fanoutReminderText({delegationForbidden:delegationForbidden(agent)});
+  const text=fanoutReminderText({delegationForbidden:delegationForbidden(agent),localGpu:isLocalGpuProvider(routeFromAgent(agent)?.provider)});
   return {...prior,content:[...(prior.content||value.content||[]),{type:'text',text}]};
  });
  ctx.on('session/event',(session,event)=>{if(event.type!=='compaction/end'||event.data?.error||event.data?.accepted===false)return;for(const agent of ctx.agents.list())if(agent.session===session)shown.set(agent,false);appendScrumEvent(session,'scrum/todo-fanout',{action:'reset'})});

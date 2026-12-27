@@ -14,15 +14,22 @@
       "file": "scrum-workspace.png",
       "width": 1600,
       "height": 760,
-      "bytes": 98176,
-      "sha256": "749fe38f742a09b65dbbc3f4db4c27b15bb4147f296ed2a19c67b3f90f8dd35c"
+      "bytes": 101180,
+      "sha256": "84de8bda1ee65ca5656981ab127223e34521c013d446f8f9a70d019e8dad5eb6"
     },
     {
       "file": "worker-models.png",
       "width": 1600,
       "height": 1000,
-      "bytes": 163433,
-      "sha256": "b7f366d587f7162ac398c9e1e107c7682c3658fdeb4edcae5ca0b9050a48f4a4"
+      "bytes": 144369,
+      "sha256": "937d275d813f965626478a0f37cbdd7ba6bd5600135a6a10fbda9c31ac224a29"
+    },
+    {
+      "file": "local-gpu.png",
+      "width": 1600,
+      "height": 920,
+      "bytes": 127024,
+      "sha256": "42c3f7bcb83a9d022d7316d1acc62b01b6a8bb8723b0ab9e843d48ff611ff0dd"
     }
   ]
 }

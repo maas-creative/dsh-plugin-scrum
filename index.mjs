@@ -1,10 +1,13 @@
+import {registerAutomaticLocalGpu} from './automatic-local-gpu.mjs';
+import {registerLocalGpuToolCatalog} from './local-gpu-tools.mjs';
+import {createScrumLocalStatus} from './scrum-local-status.mjs';
 import {registerScrumUi} from './scrum-ui-host.mjs';
 import {registerScrumPanel} from './scrum-panel.mjs';
 import {registerDeliveryAuthorization} from './delivery-authorization.mjs';
 import {registerAutoReview} from './auto-review.mjs';
 import {registerSessionNotifications} from './session-notification.mjs';
 import {registerGateway} from './gateway.mjs';
-import {registerOpenGateway} from './opengateway.mjs';
+import {registerOpenGateway,registerLocalGpuGateway} from './opengateway.mjs';
 import {registerLifecycle} from './lifecycle.mjs';
 import {registerGitAttribution} from './git-attribution.mjs';
 import {registerLookAt} from './look-at.mjs';
@@ -47,13 +50,21 @@ export const inject=['skills','commands','tools','fs','systemPrompt','sessionPer
 export async function apply(ctx,config={}){
  if(config.standalone===undefined&&!config.runtime&&!config.socket&&!process.env.DSH_SCRUM_SOCKET&&ctx.agents&&ctx.sessions&&ctx.sessionPersistence&&ctx.effect)config={...config,standalone:true};
  if(ctx.llm?.registerAdapter&&ctx.llm?.registerConfigurableProviders)await registerOpenGateway(ctx,{config:config.providerConfig||{}});
+ const manual=config.localGpu?.providers||{};
+ const manualGateway=Object.keys(manual).length?await registerLocalGpuGateway(ctx,config.localGpu):null;
+ const automatic=registerAutomaticLocalGpu(ctx,config.localOptimization===false?false:{...config.localOptimization,manualProviders:Object.keys(manual)});
+ const isLocal=(provider,model)=>Object.hasOwn(manual,provider??'')||Boolean(automatic?.(provider,model));
+ const localTools=(automatic||manualGateway)&&registerLocalGpuToolCatalog(ctx,{
+  isLocal,
+  toolCatalog:config.localOptimization?.toolCatalog??config.localGpu?.toolCatalog,
+ });
  registerScrumSkills(ctx);
  const lifecycle=ctx.commands&&typeof ctx.on==='function'?registerLifecycle(ctx,config.lifecycle||{}):null;
  if(ctx.skills?.list&&ctx.skills?.get&&ctx.commands?.list)await registerSkillInputs(ctx);
  if(ctx.tools&&typeof ctx.on==='function')registerGitAttribution(ctx);
  if(ctx.systemPrompt&&ctx.tools&&typeof ctx.on==='function')registerRoleContext(ctx,{coordinator:Boolean(config.runtime||config.socket||config.standalone||process.env.DSH_SCRUM_SOCKET)});
  if(ctx.tools&&ctx.skills?.list&&typeof ctx.on==='function')registerUsageReminders(ctx);
- if(config.standalone){if(config.runtime||config.socket||process.env.DSH_SCRUM_SOCKET)throw Error('Standalone and external Scrum runtime cannot both own the ledger');const {createStandaloneRuntime,registerStandaloneTools}=await import('./standalone.mjs');const runtime=await createStandaloneRuntime(ctx,typeof config.standalone==='object'?config.standalone:{});config={...config,runtime};await registerStandaloneTools(ctx,runtime);if(config.relay){const {registerRelayCommands}=await import('./relay-transport.mjs');await registerRelayCommands(ctx,runtime,config.relay)}ctx.effect(()=>()=>runtime.standalone.close())}
+ if(config.standalone){if(config.runtime||config.socket||process.env.DSH_SCRUM_SOCKET)throw Error('Standalone and external Scrum runtime cannot both own the ledger');const {createStandaloneRuntime,registerStandaloneTools}=await import('./standalone.mjs');const runtime=await createStandaloneRuntime(ctx,typeof config.standalone==='object'?config.standalone:{});runtime.localParentAgent=id=>{const agent=ctx.agents.get(id),route=agent?.model?.current?.();return isLocal(route?.provider,route?.model)?agent:undefined;};config={...config,runtime};await registerStandaloneTools(ctx,runtime);if(config.relay){const {registerRelayCommands}=await import('./relay-transport.mjs');await registerRelayCommands(ctx,runtime,config.relay)}ctx.effect(()=>()=>runtime.standalone.close())}
  if(!config.standalone&&config.runtime?.s?.executionOnly){const {registerStandaloneTools}=await import('./standalone.mjs');await registerStandaloneTools(ctx,config.runtime)}
  if(ctx.fs&&ctx.sessionPersistence){const {registerNativeTools}=await import('./native-tools.mjs');await registerNativeTools(ctx);registerLookAt(ctx,{audio:config.audio});if(ctx.agents&&ctx.sessions&&ctx.effect)registerSideConversations(ctx);registerWebTools(ctx);await registerXSearch(ctx,config.xSearch);registerTodos(ctx);registerOperationTools(ctx);await registerMcp(ctx);await registerOAuthSetup(ctx);}
  if(config.runtime)registerDeliveryAuthorization(ctx,config.runtime);
@@ -68,8 +79,9 @@ export async function apply(ctx,config={}){
  const adapter=config.adapter;
  const socket=config.socket||process.env.DSH_SCRUM_SOCKET,token=config.token||process.env.DSH_SCRUM_TOKEN;
  const remote=config.runtime?(method,args={},parentSession)=>config.runtime.handle({method,args,parentSession}):socket&&token?(method,args={},parentSession)=>request(socket,token,method,args,parentSession||process.env.DSH_SESSION_ID):null;
- registerScrumPanel(ctx,remote);
- if(ctx.root?.reflect)registerScrumUi(ctx,remote,config.runtime);
+ const localStatus=createScrumLocalStatus({automatic,manual:manualGateway,tools:localTools,runtime:config.runtime});
+ registerScrumPanel(ctx,remote,localStatus);
+ if(Reflect.has(ctx,'root')&&ctx.root?.reflect)registerScrumUi(ctx,remote,config.runtime,localStatus);
  registerCliCompatibility(ctx,{...config.lifecycle,remote,runtime:config.runtime});
  if(ctx.fs&&ctx.sessionPersistence){registerContext(ctx,remote,{migrationHomeDir:config.configurationMigration?.homeDir});registerHardTackle(ctx,remote);}
  if(adapter)for(const method of ['snapshot','readState','writeState'])if(typeof adapter[method]!=='function')throw Error('Scrum adapter: '+method+' が必要です');
@@ -98,7 +110,7 @@ export async function apply(ctx,config={}){
   add('ulw_toolkit','Session-bound HardTackle goal plan, criteria, evidence, steering and checkpoint. operation accepts SDK method names; help lists arguments.','ulw_toolkit',{operation:{type:'string',required:true},args:{type:'json'}});
   add('workpool','Create, push, inspect, close or cancel persistent keyed worker pools; assigned workers yield results.','workpool',{op:{type:'string',required:true,enum:['create','push','inspect','close','cancel','yield']},name:{type:'string'},agent:{type:'json'},mode:{type:'string',enum:['fresh','keep_alive']},tools:{type:'array',items:{type:'string'}},pool_id:{type:'string'},items:{type:'json'},results:{type:'json'}});
   add('background_output','Scrumの担当結果を取得。終了報告と成果物検証済みを区別する。','output',{assignmentId:{type:'string'},task_id:{type:'string'},block:{type:'boolean'},timeout:{type:'integer'},full_session:{type:'boolean'},include_thinking:{type:'boolean'},include_tool_results:{type:'boolean'},message_limit:{type:'integer'},since_message_id:{type:'string'},thinking_max_chars:{type:'integer'},from_end:{type:'boolean'}});
-  add('call_omo_agent','探索・資料調査の担当を固定モデルで起動または再利用する。','call_omo_agent',{subagent_type:{type:'string',required:true,enum:['explore','librarian']},prompt:{type:'string',required:true},description:{type:'string'},run_in_background:{type:'boolean'},session_id:{type:'string'},projectId:{type:'string'}});
+  add('call_omo_agent','探索・資料調査の担当を設定済みモデルで起動または再利用する。','call_omo_agent',{subagent_type:{type:'string',required:true,enum:['explore','librarian']},prompt:{type:'string',required:true},description:{type:'string'},run_in_background:{type:'boolean'},session_id:{type:'string'},projectId:{type:'string'}});
   add('task','タスクIDを指定して担当へ委譲。却下後は同じtaskIdと既存session_id、修正指示promptで再提出し、新assignmentIdと新hashを収集して確認する。blockedの旧IDを再承認しない。','task',{taskId:{type:'string',required:true},prompt:{type:'string',required:true},category:{type:'string'},subagent_type:{type:'string'},load_skills:{type:'array',items:{type:'string'}},run_in_background:{type:'boolean'},timeout_ms:{type:'integer'},session_id:{type:'string'}});
   add('background_cancel','この親の担当を停止。途中成果と履歴は保持。','background_cancel',{assignmentId:{type:'string'},taskId:{type:'string'},all:{type:'boolean'}});
   add('scrum_retry','失敗・却下・競合した割当を既存の再試行処理で再開可能にする。成功後は同じtaskIdでtaskを呼び修正指示を渡す。実行中・未照合・完了済み作業は再実行しない。','retry',{assignmentId:{type:'string',required:true}});
