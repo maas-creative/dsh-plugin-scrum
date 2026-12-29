@@ -323,10 +323,11 @@ export class ScrumCoordinator{
   fail('確認対象が変更されました。現在の割当状態: '+a.status+'。'+resubmit,409);
  }const t=this.s.snapshot().tasks.find(t=>t.id===a.taskId);if(!t||t.version!==a.taskVersion||JSON.stringify(executionContext(this.s,t))!==a.project)fail('確認中にタスク・プロジェクトが更新されました',409);const reason=text(r.reason,'確認結果',4000);
  if(r.accept===true){if(!a.artifact||!a.artifact.complete&&!(human&&r.manual===true)||!r.hash||r.hash!==a.artifact.hash)fail('成果物の全内容を確認できていません');const actual=await this.artifact(t,true,a.runId);if(actual.hash!==a.artifact.hash)fail('成果物が変更されました。再確認してください',409);if(this.s.get('SELECT version FROM tasks WHERE id=?',t.id).version!==t.version||JSON.stringify(executionContext(this.s,t))!==a.project)fail('確認中にタスクが更新されました',409);
- if(Object.values(this.io.managedSessions(this.s)).find(x=>x.id===a.runId)?.workspace){this.save(a,{status:'ready',resourcesReleased:false,verification:reason,artifact:{...actual,content:undefined}});await this.pi.release?.(a.runId);this.save(this.list().find(x=>x.id===a.id),{resourcesReleased:true});continue}
+ if(Object.values(this.io.managedSessions(this.s)).find(x=>x.id===a.runId)?.workspace){this.save(a,{status:'ready',resourcesReleased:false,verification:reason,artifact:{...actual,content:undefined}});await this.pi.release?.(a.runId);this.save(this.list().find(x=>x.id===a.id),{resourcesReleased:true});this.reports?.acknowledge?.({parentSession:a.parentSession,assignmentIds:[a.id]});continue}
  this.s.tx(()=>{this.s.task({...t,status:'done',completionEvidence:'今日のPiによる成果物確認：'+reason+'\n'+actual.path+'\nSHA256 '+actual.hash});const id=randomUUID();this.s.run('INSERT INTO deliverables VALUES(?,?,?,?,?,?)',id,t.projectId,actual.path,actual.hash,1,Date.now());this.s.set('dailyNeedsPlan',true);this.s.set('scrumContinue:'+a.parentSession,true);this.save(a,{status:'done',resourcesReleased:false,verification:reason,artifact:{...actual,content:undefined},taskVersion:t.version+1});});
  await this.pi.release?.(a.runId);this.save(this.list().find(x=>x.id===a.id),{resourcesReleased:true});
  }else{this.save(a,{status:'blocked',verification:reason});this.s.task({...t,status:'review',waitReason:'technical',waitingFor:reason,checkLocal:new Date(Date.now()+86400000).toISOString().slice(0,16),zone:'UTC'});}
+ this.reports?.acknowledge?.({parentSession:a.parentSession,assignmentIds:[a.id]});
  }
  }
  async changes(id){const a=this.list().find(a=>a.id===id);if(!a?.workspace)fail('隔離作業の差分ではありません');return this.io.workspaceChanges(a.workspace)}
@@ -386,7 +387,11 @@ export class ScrumCoordinator{
  for(;;){
   await this.collect();const current=this.list().find(a=>a.id===assignment.id);
   if(!current)fail('担当の実行記録が見つかりません',409);
-  if(!['preparing','running','retrying'].includes(current.status))return {queued:false,settled:true,assignmentId:current.id,session_id:current.runId,status:current.status,result:current.result||'',error:current.error||null,artifact:current.artifact||null,verified:current.status==='done'};
+  if(!['preparing','running','retrying'].includes(current.status)){
+   // The foreground caller receives this outcome now; suppress duplicate outbox delivery.
+   this.reports?.acknowledge?.({parentSession,assignmentIds:[current.id]});
+   return {queued:false,settled:true,assignmentId:current.id,session_id:current.runId,status:current.status,result:current.result||'',error:current.error||null,artifact:current.artifact||null,verified:current.status==='done'};
+  }
   if(Date.now()>=deadline)return {queued:false,settled:false,assignmentId:current.id,session_id:current.runId,status:current.status};
   await new Promise(resolve=>setTimeout(resolve,Math.min(100,deadline-Date.now())));
  }

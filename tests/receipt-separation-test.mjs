@@ -194,10 +194,14 @@ test('notification retry after restart re-delivers through the real coordinator 
  let prompts=0,deliveries=0;const delivered=[];
  const pi={sessions:new Map(),release:async()=>{},prompt:async(runId,message,id)=>{prompts++;s.set('pi-send:'+id,{status:'completed',result:'Task work finished',toolEvidence:[{name:'scrum_report'}]});}};
  const r=new ScrumCoordinator(s,dataDir,pi,native.io);r.schedule=()=>{};
- const dispatch=()=>r.handle({method:'task',parentSession:'parent',args:{taskId,prompt:'Produce the verified result',subagent_type:'validator',run_in_background:false,timeout_ms:2000}});
- const first=await dispatch();
- assert.equal(first.status,'review');assert.equal(prompts,1);
+ const queued=await r.handle({method:'task',parentSession:'parent',args:{taskId,prompt:'Produce the verified result',subagent_type:'validator'}});
+ assert.equal(queued.queued,true);
+ await r.tick();
+ await r.collect();
+ const assignment=r.list()[0];
+ assert.equal(assignment.status,'review',assignment.error);assert.equal(prompts,1);
  assert.equal(s.all('SELECT * FROM delivery_outbox').length,1);
+ assert.equal(s.all('SELECT * FROM delivery_outbox')[0].state,'pending');
  const counts=()=>({tasks:s.all('SELECT * FROM tasks').length,receipts:s.all('SELECT * FROM execution_receipts').length,assignments:s.all('SELECT * FROM assignments').length});
  const before=counts();
  s.run("UPDATE delivery_outbox SET nextAt=0");
@@ -219,4 +223,96 @@ test('notification retry after restart re-delivers through the real coordinator 
  assert.deepEqual(counts(),before);
  assert.equal(prompts,1);
  await r2.close();s.close();await rm(root,{recursive:true,force:true});
+});
+
+
+test('foreground task review and error outcomes acknowledge pending outbox reports without delivery',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'scrum-fg-ack-')),dir=join(root,'workspace'),dataDir=join(root,'scrum-state');
+ await mkdir(dir);await mkdir(dataDir);
+ const s=new ExecutionStore(join(dataDir,'db'));
+ const ctx={on(){},tools:{register(){}},commands:{register(){}}};
+ const native=nativeExecution(ctx,s);
+ let outcome='review';
+ const pi={sessions:new Map(),release:async()=>{},prompt:async(runId,message,id)=>{
+  if(outcome==='review')await writeFile(join(dir,'report.md'),'foreground report');
+  s.set('pi-send:'+id,outcome==='review'?{status:'completed',result:'Task work finished',toolEvidence:[{name:'write'}]}:{status:'failed',error:'worker failed',toolEvidence:[]});
+ }};
+ const r=new ScrumCoordinator(s,dataDir,pi,native.io);r.schedule=()=>{};
+ const deliveries=[];
+ r.connectParent({deliver:async(parent,batch)=>deliveries.push([parent,batch]),isBusy:async()=>false,requestPlan:async()=>{},connectionForWorker:()=>null});
+ const makeTask=output=>s.task({parentSession:'parent',cwd:dir,title:'Foreground '+output,owner:'Pi',status:'todo',body:'Produce the verified result',inputs:'evidence.txt',output,completionCriteria:'Verified result',nextAction:'Produce'});
+ const outbox=()=>s.all('SELECT * FROM delivery_outbox').map(row=>({...row,payload:JSON.parse(row.payload)}));
+ try{
+  const taskId=makeTask('fg.md');
+  const review=await r.handle({method:'task',parentSession:'parent',args:{taskId,prompt:'Produce',subagent_type:'executor',run_in_background:false,timeout_ms:2000}});
+  assert.equal(review.status,'review');
+  let rows=outbox();
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].payload.assignmentId,review.assignmentId);
+  assert.equal(rows[0].state,'acknowledged');assert.equal(rows[0].wake,0);assert.equal(rows[0].attempts,0);assert.equal(rows[0].deliveredAt,null);
+  assert.equal(s.all('SELECT * FROM delivery_attempts').length,0);
+  assert.equal(s.all('SELECT * FROM parent_wake_receipts').length,0);
+  await r.reports.flush();assert.equal(deliveries.length,0);
+
+  outcome='error';
+  const errorTask=makeTask('fg-error.md');
+  const failed=await r.handle({method:'task',parentSession:'parent',args:{taskId:errorTask,prompt:'Produce error',subagent_type:'executor',run_in_background:false,timeout_ms:2000}});
+  assert.equal(failed.status,'error');
+  rows=outbox();
+  assert.equal(rows.length,2);
+  assert.equal(rows.every(row=>row.state==='acknowledged'),true);
+  assert.equal(rows.every(row=>row.wake===0&&row.attempts===0&&row.deliveredAt===null),true);
+  assert.equal(s.all('SELECT * FROM delivery_attempts').length,0);
+  assert.equal(s.all('SELECT * FROM parent_wake_receipts').length,0);
+  await r.reports.flush();assert.equal(deliveries.length,0);
+ }finally{await r.close();s.close();await rm(root,{recursive:true,force:true})}
+});
+
+async function backgroundReviewFixture(){
+ const root=await mkdtemp(join(tmpdir(),'scrum-review-ack-')),dir=join(root,'workspace'),dataDir=join(root,'scrum-state');
+ await mkdir(dir);await mkdir(dataDir);
+ const s=new ExecutionStore(join(dataDir,'db'));
+ const ctx={on(){},tools:{register(){}},commands:{register(){}}};
+ const native=nativeExecution(ctx,s);
+ const pi={sessions:new Map(),release:async()=>{},prompt:async(runId,message,id)=>{
+  await writeFile(join(dir,'report.md'),'background report');
+  s.set('pi-send:'+id,{status:'completed',result:'Task work finished',toolEvidence:[{name:'write'}]});
+ }};
+ const r=new ScrumCoordinator(s,dataDir,pi,native.io);r.schedule=()=>{};
+ const deliveries=[];
+ r.connectParent({deliver:async(parent,batch)=>deliveries.push([parent,batch]),isBusy:async()=>false,requestPlan:async()=>{},connectionForWorker:()=>null});
+ const taskId=s.task({parentSession:'parent',cwd:dir,title:'Background review',owner:'Pi',status:'todo',body:'Produce the verified result',inputs:'evidence.txt',output:'report.md',completionCriteria:'Verified result',nextAction:'Produce'});
+ await r.dispatch([{taskId,dispatch:true,action:'Produce the verified result'}],'parent');
+ await r.collect();
+ const assignment=r.list()[0];
+ const outbox=()=>s.all('SELECT * FROM delivery_outbox').map(row=>({...row,payload:JSON.parse(row.payload)}));
+ return {root,s,r,dir,taskId,assignment,deliveries,outbox,close:async()=>{await r.close();s.close();await rm(root,{recursive:true,force:true})}};
+}
+
+test('review accept acknowledges the matching pending outbox report without delivery',async()=>{
+ const f=await backgroundReviewFixture();try{
+  assert.equal(f.assignment.status,'review');
+  assert.equal(f.outbox().length,1);assert.equal(f.outbox()[0].state,'pending');
+  await f.r.review([{assignmentId:f.assignment.id,accept:true,hash:f.assignment.artifact.hash,reason:'Verified'}]);
+  assert.equal(f.r.list()[0].status,'done');
+  const row=f.outbox()[0];
+  assert.equal(row.state,'acknowledged');assert.equal(row.wake,0);assert.equal(row.attempts,0);assert.equal(row.deliveredAt,null);
+  assert.equal(f.s.all('SELECT * FROM delivery_attempts').length,0);
+  assert.equal(f.s.all('SELECT * FROM parent_wake_receipts').length,0);
+  await f.r.reports.flush();assert.equal(f.deliveries.length,0);
+ }finally{await f.close()}
+});
+
+test('review reject acknowledges the matching pending outbox report without delivery',async()=>{
+ const f=await backgroundReviewFixture();try{
+  assert.equal(f.assignment.status,'review');
+  assert.equal(f.outbox().length,1);assert.equal(f.outbox()[0].state,'pending');
+  await f.r.review([{assignmentId:f.assignment.id,accept:false,reason:'Needs correction'}]);
+  assert.equal(f.r.list()[0].status,'blocked');
+  const row=f.outbox()[0];
+  assert.equal(row.state,'acknowledged');assert.equal(row.wake,0);assert.equal(row.attempts,0);assert.equal(row.deliveredAt,null);
+  assert.equal(f.s.all('SELECT * FROM delivery_attempts').length,0);
+  assert.equal(f.s.all('SELECT * FROM parent_wake_receipts').length,0);
+  await f.r.reports.flush();assert.equal(f.deliveries.length,0);
+ }finally{await f.close()}
 });
