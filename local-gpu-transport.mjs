@@ -98,7 +98,10 @@ export function createLocalGpuApi(api, {concurrency=2, slots=0, timeoutMs=120000
     }
     notify();
    };
-   const inner = api[method](model, context, {
+   // pi-ai reserves 4096 safety tokens before clamping output. Compensate only
+   // for the inner runtime so DSH still reports and budgets the actual window.
+   const innerModel=Number.isFinite(model.contextWindow)&&model.contextWindow>0?{...model,contextWindow:model.contextWindow+4096}:model;
+   const inner = api[method](innerModel, context, {
     ...options, signal,
     ...(anonymous?{apiKey:placeholder}:{}),
     ...(titleCall&&titleReasoning&&getSupportedThinkingLevels(model).includes('low')?{reasoning:'low'}:{}),

@@ -32,6 +32,12 @@ class LocalGpuAdapter extends GatewayAdapter {
   // Existing Scrum selections use off; on disabled models this is a wire no-op.
   return info.reasoning?info:{...info,reasoning:{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'}};
  }
+ async prepareCall(...args){
+  const prepared=await super.prepareCall(...args),info=prepared?.model;
+  // rc.3 prepares calls from the raw descriptor, bypassing modelInfo above.
+  if(!info||info.reasoning)return prepared;
+  return {...prepared,model:{...info,reasoning:{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'}}};
+ }
 }
 
 const localProvidersByAdapter=new WeakMap();

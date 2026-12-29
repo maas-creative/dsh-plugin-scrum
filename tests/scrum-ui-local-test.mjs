@@ -193,6 +193,22 @@ test('only completed tool catalogs for the same session and model are reported',
  assert.doesNotMatch(JSON.stringify(api.metrics()),/client-a|client-b/);
 });
 
+test('local transport compensates pi-ai safety reservation only for the inner call',async()=>{
+ const seen=[];
+ const api=createLocalGpuApi({async *streamSimple(model){
+  seen.push(model);
+  yield {type:'done',message:{usage:{input:1,cacheRead:0}}};
+ }});
+ const original={id:'muse',provider:'studio',api:'openai-completions',baseUrl:'http://127.0.0.1:1234/v1',contextWindow:8192,maxTokens:1024};
+ const chunks=[];
+ for await(const chunk of api.streamSimple(original,{model:'muse',messages:[]},{sessionId:'small'}))chunks.push(chunk);
+ assert.equal(chunks[0].type,'done');
+ assert.equal(seen.length,1);
+ assert.equal(seen[0].contextWindow,12288);
+ assert.equal(seen[0].maxTokens,1024);
+ assert.equal(original.contextWindow,8192);
+});
+
 test('a late poll cannot overwrite an action, and rapid repeat input sends only one action',async t=>{
  const slow=Promise.withResolvers(),saving=Promise.withResolvers();
  let calls=0;

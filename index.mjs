@@ -1,4 +1,4 @@
-import {registerAutomaticLocalGpu} from './automatic-local-gpu.mjs';
+import {automaticLocalContextWindow,registerAutomaticLocalGpu} from './automatic-local-gpu.mjs';
 import {registerLocalGpuToolCatalog} from './local-gpu-tools.mjs';
 import {createScrumLocalStatus} from './scrum-local-status.mjs';
 import {registerScrumUi} from './scrum-ui-host.mjs';
@@ -7,7 +7,7 @@ import {registerDeliveryAuthorization} from './delivery-authorization.mjs';
 import {registerAutoReview} from './auto-review.mjs';
 import {registerSessionNotifications} from './session-notification.mjs';
 import {registerGateway} from './gateway.mjs';
-import {registerOpenGateway,registerLocalGpuGateway} from './opengateway.mjs';
+import {registerOpenGateway,registerLocalGpuGateway,localGpuProviderConfig} from './opengateway.mjs';
 import {registerLifecycle} from './lifecycle.mjs';
 import {registerGitAttribution} from './git-attribution.mjs';
 import {registerLookAt} from './look-at.mjs';
@@ -54,11 +54,17 @@ export async function apply(ctx,config={}){
  const manualGateway=Object.keys(manual).length?await registerLocalGpuGateway(ctx,config.localGpu):null;
  const automatic=registerAutomaticLocalGpu(ctx,config.localOptimization===false?false:{...config.localOptimization,manualProviders:Object.keys(manual)});
  const isLocal=(provider,model)=>Object.hasOwn(manual,provider??'')||Boolean(automatic?.(provider,model));
+ const contextWindow=(provider,model)=>{
+  const automaticWindow=automaticLocalContextWindow(ctx,provider,model);
+  if(Number.isFinite(automaticWindow))return automaticWindow;
+  return localGpuProviderConfig(ctx,provider)?.models?.find(entry=>entry.id===model)?.contextWindow;
+ };
  const localTools=(automatic||manualGateway)&&registerLocalGpuToolCatalog(ctx,{
   isLocal,
+  contextWindow,
   toolCatalog:config.localOptimization?.toolCatalog??config.localGpu?.toolCatalog,
  });
- registerScrumSkills(ctx);
+ registerScrumSkills(ctx,{contextWindow});
  const lifecycle=ctx.commands&&typeof ctx.on==='function'?registerLifecycle(ctx,config.lifecycle||{}):null;
  if(ctx.skills?.list&&ctx.skills?.get&&ctx.commands?.list)await registerSkillInputs(ctx);
  if(ctx.tools&&typeof ctx.on==='function')registerGitAttribution(ctx);

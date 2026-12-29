@@ -10,6 +10,17 @@ export class ParentReports{
   const key='scrumReport:'+report.id;if(this.store.setting(key,null))return;
   this.store.set(key,report);this.onPending?.();
  }
+ acknowledge({parentSession,assignmentId,assignmentIds=[]}={}){
+  const ids=[...(Array.isArray(assignmentIds)?assignmentIds:[]),...(assignmentId?[assignmentId]:[])].filter(id=>typeof id==='string'&&id);
+  if(!parentSession||!ids.length)return 0;
+  if(this.outbox)return this.outbox.acknowledge({parentSession,assignmentIds:ids});
+  const set=new Set(ids);let count=0;
+  for(const report of this.all()){
+   if(report.parentSession!==parentSession||report.state!=='pending'||!set.has(report.assignmentId))continue;
+   this.store.set('scrumReport:'+report.id,{...report,state:'acknowledged',acknowledgedAt:this.now()});count++;
+  }
+  return count;
+ }
  all(){return this.outbox?this.outbox.all().map(row=>({...row.payload,state:row.state,attempts:row.attempts,nextAt:row.nextAt,delivered:row.deliveredAt,lastError:row.lastError})):this.store.all("SELECT value FROM settings WHERE key LIKE 'scrumReport:%'").map(r=>JSON.parse(r.value))}
  async flush(){if(this.flushing||!this.deliver)return;this.flushing=true;try{return this.outbox?await this.flushOutbox():await this.flushLegacy()}finally{this.flushing=false}}
  // Delivery state lives in the outbox, separate from the execution result. A

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {automaticLocalWorkerConfig,registerAutomaticLocalGpu} from '../automatic-local-gpu.mjs';
+import {automaticLocalContextWindow,automaticLocalWorkerConfig,registerAutomaticLocalGpu} from '../automatic-local-gpu.mjs';
 import {localOpenAiEndpoint} from '../local-endpoint.mjs';
 import {registerAutomaticCompaction} from '../automatic-local-compaction.mjs';
 import {localToolNames} from '../local-gpu-tools.mjs';
@@ -151,4 +151,66 @@ test('native compaction receives local pressure headroom and skips only the loca
  assert.ok(policy.headroomTokens<32768-1024);
  assert.equal(seen.find(item=>item.target.provider==='cloud').pruner,marker);
  assert.deepEqual(engine.config.modelPolicies,[]);
+});
+
+
+test('prepared calls apply automatic local limits and reasoning fallback for rc.3 adapters',async()=>{
+ const id='desk-rc3';
+ const descriptor={id:'model',provider:id,api:'openai-completions',baseUrl:'http://localhost:1234/v1',contextWindow:1000000,maxTokens:128000};
+ const curated={id:'curated',provider:id,api:'openai-completions',baseUrl:'http://localhost:1234/v1',contextWindow:65536,maxTokens:4096};
+ const native={id,getModels:()=>[descriptor,curated],streamSimple(){throw Error('no network expected');}};
+ const profiles=new Map([[id,{piProvider:native,defaultContextWindow:1000000,defaultMaxTokens:128000}]]);
+ const models=createModels();
+ models.setProvider(native);
+ const snapshot={models,profiles};
+ const originalPrepareCall=async function(provider,model){
+  return {model:{context:{contextWindow:1000000},defaultMaxTokens:128000,reasoning:undefined},target:[provider,model]};
+ };
+ const adapter={current:()=>snapshot,config:{profiles:()=>profiles},modelInfo:()=>({}),prepareCall:originalPrepareCall};
+ const llm={adapters:new Map([[id,{adapter}]])};
+ let dispose;
+ const ctx={llm,on:()=>{},effect:install=>{dispose=install();}};
+ registerAutomaticLocalGpu(ctx,{compaction:false});
+ try{
+  assert.notEqual(adapter.prepareCall,originalPrepareCall);
+  const prepared=await adapter.prepareCall(id,'model');
+  assert.deepEqual(prepared.target,[id,'model']);
+  assert.equal(prepared.model.context.contextWindow,32768);
+  assert.equal(prepared.model.defaultMaxTokens,2048);
+  assert.deepEqual(prepared.model.reasoning,{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'});
+  assert.equal(automaticLocalContextWindow(ctx,id,'model'),32768);
+  assert.equal(automaticLocalContextWindow(ctx,id,'curated'),65536);
+  assert.equal(automaticLocalContextWindow(ctx,id,'missing'),undefined);
+ }finally{dispose();}
+ assert.equal(adapter.prepareCall,originalPrepareCall);
+ assert.equal(automaticLocalContextWindow(ctx,id,'model'),undefined);
+});
+
+test('prepared call wrapping preserves existing reasoning metadata and skips cloud routes',async()=>{
+ const id='desk-reasoning';
+ const local={id:'local',provider:id,api:'openai-completions',baseUrl:'http://localhost:1234/v1',contextWindow:65536,maxTokens:4096};
+ const cloud={id:'cloud',provider:id,api:'openai-completions',baseUrl:'https://api.example.com/v1',contextWindow:65536,maxTokens:4096};
+ const native={id,getModels:()=>[local,cloud],streamSimple(){throw Error('no network expected');}};
+ const profiles=new Map([[id,{piProvider:native,defaultContextWindow:1000000,defaultMaxTokens:128000}]]);
+ const models=createModels();models.setProvider(native);
+ const snapshot={models,profiles};
+ const reasoning={efforts:[{id:'low',name:'Low'}],defaultEffort:'low'};
+ const originalPrepareCall=async function(provider,model){
+  return {model:{context:{contextWindow:1000000},defaultMaxTokens:128000,...(model==='local'?{reasoning}:{})}};
+ };
+ const adapter={current:()=>snapshot,config:{profiles:()=>profiles},modelInfo:()=>({}),prepareCall:originalPrepareCall};
+ const llm={adapters:new Map([[id,{adapter}]])};
+ let dispose;
+ const ctx={llm,on:()=>{},effect:install=>{dispose=install();}};
+ registerAutomaticLocalGpu(ctx,{compaction:false});
+ try{
+  const localPrepared=await adapter.prepareCall(id,'local');
+  assert.equal(localPrepared.model.context.contextWindow,65536);
+  assert.equal(localPrepared.model.defaultMaxTokens,4096);
+  assert.equal(localPrepared.model.reasoning,reasoning);
+  const cloudPrepared=await adapter.prepareCall(id,'cloud');
+  assert.equal(cloudPrepared.model.context.contextWindow,1000000);
+  assert.equal(cloudPrepared.model.defaultMaxTokens,128000);
+  assert.equal(cloudPrepared.model.reasoning,undefined);
+ }finally{dispose();}
 });

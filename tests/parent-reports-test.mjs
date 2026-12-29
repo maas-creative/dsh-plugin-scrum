@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';
 import {mkdtemp,rm} from 'node:fs/promises';import {tmpdir} from 'node:os';import {join} from 'node:path';
 import {ParentReports} from "../parent-reports.mjs";
+import {ExecutionStore} from "../execution-store.mjs";
 function store(){const m=new Map();return {setting:(k,d)=>m.has(k)?structuredClone(m.get(k)):d,set:(k,v)=>m.set(k,structuredClone(v)),all:()=>[...m.entries()].filter(([k])=>k.startsWith('scrumReport:')).map(([,v])=>({value:JSON.stringify(v)}))}}
 const assignment=(id,parentSession='parent',status='review')=>({id,parentSession,taskId:id,taskVersion:2,status,result:'作成済み',artifact:{path:'/report',hash:'hash'}});
 test('途中完了は通知のみ、最後の担当終了で親を再開、重複と親違いを保護',async()=>{
@@ -50,4 +51,53 @@ test('legacy settings path keeps delivery state in real SQLite across restart',a
  assert.equal(resumed.all()[0].state,'delivered');assert.equal(resumed.all()[0].wake,true);
  assert.equal(resumed.all().length,1,'history is retained, not overwritten');
  s.close();await rm(dir,{recursive:true,force:true});
+});
+
+
+test('acknowledge marks matching pending outbox reports without delivery or wake history',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'scrum-ack-outbox-')),s=new ExecutionStore(join(dir,'db'));
+ try{
+  const deliveries=[];
+  const r=new ParentReports(s,{list:()=>[],deliver:async(p,b)=>deliveries.push([p,b]),debounceMs:0,now:()=>1000});
+  for(const [id,parent] of [['a','parent'],['b','parent'],['c','other']])r.enqueue(assignment(id,parent));
+  const outbox=()=>s.all('SELECT * FROM delivery_outbox').map(row=>({...row,payload:JSON.parse(row.payload)}));
+  const byId=id=>outbox().find(row=>row.payload.assignmentId===id);
+  assert.equal(r.acknowledge({}),0);
+  assert.equal(r.acknowledge({parentSession:'parent',assignmentIds:[]}),0);
+  assert.equal(r.acknowledge({parentSession:'parent',assignmentId:'missing'}),0);
+  assert.equal(r.acknowledge({parentSession:'other',assignmentId:'a'}),0);
+  assert.equal(r.acknowledge({parentSession:'parent',assignmentId:'a'}),1);
+  const a=byId('a');
+  assert.equal(a.state,'acknowledged');assert.equal(a.wake,0);assert.equal(a.attempts,0);assert.equal(a.deliveredAt,null);assert.match(a.lastError,/acknowledged/);
+  assert.equal(byId('b').state,'pending');assert.equal(byId('c').state,'pending');
+  assert.equal(s.all('SELECT * FROM delivery_attempts').length,0);
+  assert.equal(s.all('SELECT * FROM parent_wake_receipts').length,0);
+  assert.equal(r.acknowledge({parentSession:'parent',assignmentIds:['b','missing']}),1);
+  assert.equal(byId('b').state,'acknowledged');
+  assert.equal(r.acknowledge({parentSession:'parent',assignmentIds:['a']}),0);
+  await r.flush();
+  assert.equal(deliveries.length,1);assert.equal(deliveries[0][0],'other');
+  assert.equal(deliveries[0][1].reports.length,1);assert.equal(deliveries[0][1].reports[0].assignmentId,'c');
+  assert.equal(byId('c').state,'delivered');
+  assert.equal(s.all('SELECT * FROM delivery_attempts').length,1);
+  assert.equal(byId('a').state,'acknowledged');assert.equal(byId('b').state,'acknowledged');
+ }finally{s.close();await rm(dir,{recursive:true,force:true})}
+});
+
+test('acknowledge supports the legacy settings report path scoped by parent and assignment',async()=>{
+ const s=store(),sent=[];
+ const r=new ParentReports(s,{list:()=>[],deliver:async(p,b)=>sent.push([p,b]),debounceMs:0,now:()=>1234});
+ r.enqueue(assignment('a','parent'));r.enqueue(assignment('b','parent'));r.enqueue(assignment('c','other'));
+ assert.equal(r.acknowledge({parentSession:'other',assignmentId:'a'}),0);
+ assert.equal(r.acknowledge({parentSession:'parent',assignmentId:'a'}),1);
+ const a=r.all().find(report=>report.assignmentId==='a');
+ assert.equal(a.state,'acknowledged');assert.equal(a.acknowledgedAt,1234);assert.equal(a.attempts,0);
+ assert.equal(r.all().find(report=>report.assignmentId==='b').state,'pending');
+ assert.equal(r.acknowledge({parentSession:'parent',assignmentIds:['b']}),1);
+ assert.equal(r.all().find(report=>report.assignmentId==='b').state,'acknowledged');
+ await r.flush();
+ assert.equal(sent.length,1);assert.equal(sent[0][0],'other');
+ assert.equal(sent[0][1].reports.length,1);assert.equal(sent[0][1].reports[0].assignmentId,'c');
+ assert.equal(r.all().find(report=>report.assignmentId==='c').state,'delivered');
+ assert.equal(r.all().find(report=>report.assignmentId==='a').state,'acknowledged');
 });

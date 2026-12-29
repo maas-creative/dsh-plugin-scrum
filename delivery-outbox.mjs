@@ -18,6 +18,19 @@ export class DeliveryOutbox{
  decode(row){return row?{...row,payload:JSON.parse(row.payload)}:null}
  all(){return this.store.all('SELECT * FROM delivery_outbox ORDER BY createdAt').map(row=>this.decode(row))}
  due(now){return this.store.all("SELECT * FROM delivery_outbox WHERE state='pending' AND nextAt<=? ORDER BY createdAt",now).map(row=>this.decode(row))}
+ // A synchronous parent result or review already carries the outcome to the
+ // parent, so matching pending notifications are acknowledged without delivery.
+ acknowledge({parentSession,assignmentIds=[]}={}){
+  if(!parentSession||!assignmentIds.length)return 0;
+  const ids=new Set(assignmentIds),rows=this.store.all("SELECT * FROM delivery_outbox WHERE parentSession=? AND state='pending' AND kind='report'",parentSession).map(row=>this.decode(row)).filter(row=>ids.has(row.payload?.assignmentId));
+  if(!rows.length)return 0;
+  const now=Date.now(),note='acknowledged by synchronous parent result';let changed=0;
+  this.store.tx(()=>{for(const row of rows){
+   const result=this.store.run("UPDATE delivery_outbox SET state='acknowledged',wake=0,leaseUntil=NULL,batchId=NULL,updatedAt=?,lastError=? WHERE deliveryId=? AND state='pending'",now,note,row.deliveryId);
+   changed+=result.changes;
+  }});
+  return changed;
+ }
  byIds(ids){if(!ids.length)return [];return this.store.all('SELECT * FROM delivery_outbox WHERE deliveryId IN ('+ids.map(()=>'?').join(',')+') ORDER BY createdAt',...ids).map(row=>this.decode(row))}
 
  // A crash between claim and delivery leaves a lease. Expired leases return to
