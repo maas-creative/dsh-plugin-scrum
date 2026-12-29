@@ -8,11 +8,15 @@ const delegation='subagent subagent_fork send_message interrupt_agent list_agent
 const visual=new Set(['designer','front-end-engineer','multimodal-looker']);
 const diagnostics=new Set(['executor','front-end-engineer','designer','reviewer','validator']);
 const readers=new Set(['researcher','librarian','explore','reviewer','architect','validator','plan-reviewer','plan-consultant']);
+const tightSelection='read glob grep ls skill bash write edit apply_patch look_at task task_create task_update task_get task_list background_output scrum_review scrum_verify_goal scrum_status scrum_report computer computer_stop'.split(' ');
 
-export function localToolNames(role, extra=[]) {
+export function localToolNames(role, extra=[], {tight=false}={}) {
  const canonical=resolveRole(role);
  const work=readers.has(canonical)?(canonical==='validator'?['bash']:[]):coding;
- return new Set([...common,...work,...research,...delegation,...(diagnostics.has(canonical)?['lsp_diagnostics']:[]),...(visual.has(canonical)?['computer','computer_stop']:[]),...extra]);
+ const base=new Set([...common,...work,...research,...delegation,...(diagnostics.has(canonical)?['lsp_diagnostics']:[]),...(visual.has(canonical)?['computer','computer_stop']:[]),...extra]);
+ if(!tight)return base;
+ const allowed=new Set([...tightSelection.filter(name=>base.has(name)),...extra]);
+ return new Set([...base].filter(name=>allowed.has(name)));
 }
 
 const selectedTools=new WeakMap();
@@ -21,7 +25,7 @@ export function keepLocalGpuTools(agent,names) {
  else selectedTools.delete(agent);
 }
 
-export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Object.hasOwn(providers||{},provider??''),toolCatalog={}}) {
+export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Object.hasOwn(providers||{},provider??''),toolCatalog={},contextWindow}) {
  if(toolCatalog===false)return;
  const active=new WeakMap(),expanded=new WeakSet();
  const extra=toolCatalog.extraTools??[];
@@ -34,7 +38,10 @@ export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Obj
  const refresh=(agent,status,route)=>{
   release(agent);
   if(status!=='running'||expanded.has(agent)||!isLocal(route?.provider,route?.model))return;
-  const selected=localToolNames(agentRole(agent,'main'),[...extra,...(selectedTools.get(agent)||[])]);
+  // Actual 8K local slots automatically use a minimal catalog; /expanded overrides it.
+  const window=contextWindow?.(route?.provider,route?.model);
+  const tight=Number.isFinite(window)&&window>0&&window<=8192;
+  const selected=localToolNames(agentRole(agent,'main'),[...extra,...(selectedTools.get(agent)||[])],{tight});
   // Scope-native masks intersect with existing permissions and preserve scoped tools.
   const allow=ctx.tools.schemas().map(tool=>tool.name).filter(name=>name!=='run_code'&&selected.has(name));
   active.set(agent,agent.ctx.tools.restrict({allow}));

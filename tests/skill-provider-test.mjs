@@ -18,3 +18,27 @@ test('project outranks configured/user/builtin skills; recursive source edits an
  await writeFile(config,JSON.stringify({skills:{sources:[],inline:{template:'changed'},disable:['same']}}));list=await candidatesOf(provider,{cwd});assert.ok(!list.some(s=>s.name==='same'||s.name==='remote'));assert.equal((await provider.get(list.find(s=>s.name==='inline'),{cwd})).content,'changed');
  }finally{controller.abort();await rm(cwd,{recursive:true,force:true})}
 });
+
+
+test('small-context local routes keep essential builtin skills while retaining project/config skills and direct get',async()=>{
+ const cwd=await mkdtemp(join(tmpdir(),'scrum-small-skills-')),controller=new AbortController();let provider;
+ try{
+  await mkdir(join(cwd,'.omo','skills','fixture'),{recursive:true});
+  await writeFile(join(cwd,'.omo','skills','fixture','SKILL.md'),'---\nname: fixture\ndescription: Local fixture\n---\nfixture');
+  await writeFile(join(cwd,'.omo','omo.json'),JSON.stringify({skills:{inline:{template:'inline'}}}));
+  const ctx={skills:{registerProvider:create=>provider=create({signal:controller.signal,invalidate(){}})},get(){},logger:{warn(){}},on(){}};
+  registerScrumSkills(ctx,{contextWindow:(p,m)=>p==='local-muse'&&m==='small'?8192:p==='local-muse'&&m==='large'?32768:undefined});
+  const scope=model=>({scope:{model:{current:()=>({provider:'local-muse',model})}}});
+  const full=await candidatesOf(provider,{cwd});
+  const atlas=full.find(s=>s.name==='atlas');
+  assert.ok(atlas);
+  const smallList=await candidatesOf(provider,{cwd,...scope('small')}),smallNames=smallList.map(s=>s.name);
+  for(const name of ['hardtackle','ulw-plan','ulw-execute','ulw-loop','fixture','inline'])assert.ok(smallNames.includes(name),name);
+  for(const name of ['atlas','ultrawork','git-master','browser'])assert.ok(!smallNames.includes(name),name);
+  assert(smallList.every(s=>s.source!=='builtin'||['hardtackle','ulw-plan','ulw-execute','ulw-loop'].includes(s.name)));
+  const largeNames=(await candidatesOf(provider,{cwd,...scope('large')})).map(s=>s.name);
+  assert.ok(largeNames.includes('atlas'));
+  assert.ok(full.some(s=>s.name==='atlas'));
+  assert.match((await provider.get(atlas,{cwd,...scope('small')})).content,/./);
+ }finally{controller.abort();await rm(cwd,{recursive:true,force:true})}
+});

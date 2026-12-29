@@ -7,9 +7,12 @@ function modelEndpoint(model) {
  return model?.api==='openai-completions'?localOpenAiEndpoint(model.baseUrl):null;
 }
 
-const nativeRoutes=new WeakMap();
+const nativeRoutes=new WeakMap(),localContextWindows=new WeakMap();
 export function automaticLocalWorkerConfig(ctx,provider,modelId) {
  return nativeRoutes.get(ctx.llm)?.(provider,modelId);
+}
+export function automaticLocalContextWindow(ctx,provider,modelId) {
+ return localContextWindows.get(ctx?.llm)?.(provider,modelId);
 }
 
 function localLimits(model,profile) {
@@ -52,6 +55,13 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
    ...localLimits(model,profile),
   }]};
  });
+ const contextWindow=(provider,id)=>{
+  const model=allModels(provider).find(entry=>entry.id===id);
+  if(!model)return undefined;
+  const profile=llm.adapters.get(provider).adapter.current().profiles.get(provider);
+  return localLimits(model,profile).contextWindow;
+ };
+ localContextWindows.set(llm,contextWindow);
  function restore(adapter,state){
   // PiAiAdapter memoizes its model registry until the profile set changes.
   for(const [id,{wrapped,previous}] of state.providers){
@@ -59,6 +69,7 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
   }
   if(adapter.current===state.current)adapter.current=state.original;
   if(adapter.modelInfo===state.modelInfo)adapter.modelInfo=state.originalInfo;
+  if(state.prepareCall&&adapter.prepareCall===state.prepareCall)adapter.prepareCall=state.originalPrepareCall;
  }
  function reconcile(){
   const desired=new Set();
@@ -72,9 +83,9 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
    if(!eligible)continue;
    desired.add(adapter);
    if(decorated.has(adapter))continue;
-   const original=adapter.current,originalInfo=adapter.modelInfo;
+   const original=adapter.current,originalInfo=adapter.modelInfo,originalPrepareCall=adapter.prepareCall;
    const transports=new Map();
-   const state={original,originalInfo,transports,providers:new Map()};
+   const state={original,originalInfo,originalPrepareCall,transports,providers:new Map()};
    state.current=function(){
     const value=original.call(this);
     const models=value.models;
@@ -110,6 +121,20 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
    };
    adapter.current=state.current;
    adapter.modelInfo=state.modelInfo;
+   // DSH rc.3 resolves prepared calls directly from its descriptor and skips
+   // modelInfo, so apply the same local limits and reasoning fallback there.
+   if(typeof originalPrepareCall==='function')state.prepareCall=async function(provider,model,signal){
+    const prepared=await originalPrepareCall.call(this,provider,model,signal),info=prepared?.model;
+    if(!info||typeof info!=='object')return prepared;
+    const snapshot=this.current?.();
+    const descriptor=snapshot?.models?.getModel?.(provider,model),profile=snapshot?.profiles?.get(provider);
+    if(!modelEndpoint(descriptor)||profile?.piProvider?.auth?.oauth)return prepared;
+    const limits=localLimits(descriptor,profile);
+    return {...prepared,model:{...info,context:{...info.context,contextWindow:limits.contextWindow},
+     defaultMaxTokens:Math.min(info.defaultMaxTokens??limits.maxTokens,limits.maxTokens),
+     reasoning:info.reasoning??{efforts:[{id:'off',name:'Off'}],defaultEffort:'off'}}};
+   };
+   if(state.prepareCall)adapter.prepareCall=state.prepareCall;
    decorated.set(adapter,state);
   }
   for(const [adapter,state] of decorated)if(!desired.has(adapter)){
@@ -136,6 +161,7 @@ export function registerAutomaticLocalGpu(ctx,options={}) {
  ctx.effect?.(()=>()=>{
   removeCatalog();
   nativeRoutes.delete(llm);
+  if(localContextWindows.get(llm)===contextWindow)localContextWindows.delete(llm);
   for(const [adapter,state] of decorated)restore(adapter,state);
   decorated.clear();
  });
