@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Session} from '@deepseek-ai/dsh-session';
+import {Session} from './session-fixture.mjs';
 import {createUserMessage,createAssistantMessage} from '@deepseek-ai/dsh-llm';
 import {dockerExecution} from "../docker-execution.mjs";
 import {createStandaloneThreadAdapter} from "../standalone-thread-adapter.mjs";
@@ -48,7 +48,7 @@ test('Docker admission preserves pre-prompt history and deduplicates concurrent 
  const persistence={stat:async()=>header?{header,location:{path:'/sessions/worker/session.v4.jsonl'}}:undefined,create:async value=>{header=value;return writer},open:async()=>writer};
  let notify;const outputCaps=[];
  class Harness{
-  constructor(options){outputCaps.push(options.maxTokens);const queue=[],waiting=[];notify=value=>waiting.length?waiting.shift().resolve(value):queue.push(value);this.client={subscribe:()=>({next:()=>queue.length?Promise.resolve(queue.shift()):new Promise((resolve,reject)=>waiting.push({resolve,reject})),close(){}})};this.finish=()=>{for(const waiter of waiting)waiter.reject(Error('closed'))};this.session=remote=Session.create('worker',events,header)}
+  constructor(options){outputCaps.push(options.maxTokens);const queue=[],waiting=[];notify=value=>waiting.length?waiting.shift().resolve(value):queue.push(value);this.client={subscribe:()=>({next:()=>queue.length?Promise.resolve(queue.shift()):new Promise((resolve,reject)=>waiting.push({resolve,reject})),close(){}})};this.finish=()=>{for(const waiter of waiting)waiter.reject(Error('closed'))};this.session=remote=Session.create('worker',events,header,undefined,'restore')}
   async start(){}
   emit(type,data,options){const event=this.session.append(type,data,options);notify({method:'session.event',params:{sessionId:'worker',event}});return event}
   async resumeSession(){this.emit('sandbox/mode',{mode:'read-only'})}
@@ -93,8 +93,8 @@ test('Docker verification snapshot includes source dependencies and keeps source
 });
 test('Docker report tool remains scoped while global tools are restricted by the real DSH service',async()=>{
  const {Context}=await import('@deepseek-ai/cordis'),{default:SystemPrompt}=await import('@deepseek-ai/dsh-system-prompt'),{default:Tools,defineTool}=await import('@deepseek-ai/dsh-tools'),{createScope}=await import('@deepseek-ai/dsh-scope'),{configureWorkerPolicy}=await import("../docker-worker-policy.mjs");
- const ctx=new Context();new SystemPrompt(ctx,{});new Tools(ctx);let scope;
- try{for(const name of ['read','bash','write'])ctx.tools.register(defineTool({name,description:name,parameters:{},output:{schema:{type:'string'},render:(_,v)=>[{type:'text',text:v}]},execute:()=>''}));const agent={session:{append(){}}};scope=createScope(ctx,agent);agent.ctx=scope.ctx;configureWorkerPolicy({tools:ctx.tools},{allow:['read','bash','scrum_report'],instruction:'synthetic'},agent);const names=ctx.tools.schemas(agent).map(t=>t.name);assert(names.includes('scrum_report'));assert(names.includes('bash'));assert(!names.includes('write'));assert(!ctx.tools.schemas().some(t=>t.name==='scrum_report'));}finally{await scope?.dispose();await ctx.fiber.dispose()}
+ const ctx=new Context();new SystemPrompt(ctx,{});new Tools(ctx);(await import('@deepseek-ai/dsh-tool-registry-native')).apply(ctx);let scope;
+ try{for(const name of ['read','bash','write'])ctx.tools.register(defineTool({name,description:name,parameters:{},output:{schema:{type:'string'},render:(_,v)=>[{type:'text',text:v}]},execute:()=>''}));const agent={session:{append(){}}};scope=createScope(ctx,agent);agent.ctx=scope.ctx;configureWorkerPolicy({tools:ctx.tools},{allow:['read','bash','scrum_report'],instruction:'synthetic'},agent);const names=ctx.tools.getAll(agent).map(t=>t.name);assert(names.includes('scrum_report'));assert(names.includes('bash'));assert(!names.includes('write'));assert(!ctx.tools.getAll().some(t=>t.name==='scrum_report'));}finally{await scope?.dispose();await ctx.fiber.dispose()}
 });
 test('Docker admission rejects missing report permission, wrong session and forbidden tools before model work',async()=>{
  const {DockerWorkerHost}=await import("../docker-worker-host.mjs");let proof={sessionId:'worker',readOnly:true,tools:['bash','scrum_report']};class Host extends DockerWorkerHost{async exec(){return JSON.stringify(proof)}}const host=new Host({sbxBin:'/sbx',imageArchive:'/image.tar',imageId:'sha256:'+'a'.repeat(64)}),binding={name:'synthetic',id:'worker'};assert.equal((await host.assertPolicy(binding,{readOnly:true})).sessionId,'worker');for(const changed of [{sessionId:'other'},{tools:['bash']},{tools:['bash','scrum_report','write']},{tools:['bash','scrum_report','session_read']},{readOnly:false}]){const original=proof;proof={...proof,...changed};await assert.rejects(host.assertPolicy(binding,{readOnly:true}),/policy did not activate/);proof=original}

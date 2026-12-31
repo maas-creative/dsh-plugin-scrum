@@ -1,5 +1,5 @@
 import {DeepSeekHarness,validatedSessionEvent} from '@deepseek-ai/dsh-sdk-client';
-import {Session} from '@deepseek-ai/dsh-session';
+import {buildSessionHeader} from '@deepseek-ai/dsh-session';
 import {createHash} from 'node:crypto';
 import {open,realpath} from 'node:fs/promises';
 import {constants} from 'node:fs';
@@ -46,7 +46,7 @@ export function dockerExecution(ctx,store,native,config,{Host=DockerWorkerHost,H
    const workspace=store.setting('piSessions',{})[id]?.workspace;
    if(!policy.readOnly&&(!workspace||await validateWorkspace(workspace)!==row.cwd))throw Error('Writable Docker workers require the existing isolated Git worktree');
    const prior=await ctx.sessionPersistence.stat(id);
-   const writer=prior?await ctx.sessionPersistence.open(id,'write'):await ctx.sessionPersistence.create(Session.create(id,[],{...Session.create(id).header,cwd:row.cwd,parentSession:coordinator?.ownerOf(id)?.parentSession}).header);
+   const writer=prior?await ctx.sessionPersistence.open(id,'write'):await ctx.sessionPersistence.create(buildSessionHeader(id,{cwd:row.cwd,parentSession:coordinator?.ownerOf(id)?.parentSession}));
    let harness,binding;
    try{
     await writer.flush();const saved=await writer.read();let next=saved.events.length;

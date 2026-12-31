@@ -46,7 +46,7 @@ export {roles,roleInstruction,rolePolicy} from './roles.mjs';
 export {selectModel,defaultModel,fallbackModels,mayRetryModel} from './models.mjs';
 export {start,pause,settle,projectIds,ulwInstruction} from './controller.mjs';
 export const name='scrum';
-export const inject=['skills','commands','tools','fs','systemPrompt','sessionPersistence','attachments','llm','agents','sessions','goals','sessionProjections','sandbox','sandboxPolicy','credentials','compaction'];
+export const inject=['skills','commands','tools','fs','systemPrompt','sessionPersistence','sessionData','attachments','llm','agents','sessions','goals','sessionProjections','sandbox','sandboxPolicy','credentials'];
 export async function apply(ctx,config={}){
  if(config.standalone===undefined&&!config.runtime&&!config.socket&&!process.env.DSH_SCRUM_SOCKET&&ctx.agents&&ctx.sessions&&ctx.sessionPersistence&&ctx.effect)config={...config,standalone:true};
  if(ctx.llm?.registerAdapter&&ctx.llm?.registerConfigurableProviders)await registerOpenGateway(ctx,{config:config.providerConfig||{}});
@@ -87,7 +87,7 @@ export async function apply(ctx,config={}){
  const remote=config.runtime?(method,args={},parentSession)=>config.runtime.handle({method,args,parentSession}):socket&&token?(method,args={},parentSession)=>request(socket,token,method,args,parentSession||process.env.DSH_SESSION_ID):null;
  const localStatus=createScrumLocalStatus({automatic,manual:manualGateway,tools:localTools,runtime:config.runtime});
  registerScrumPanel(ctx,remote,localStatus);
- if(Reflect.has(ctx,'root')&&ctx.root?.reflect)registerScrumUi(ctx,remote,config.runtime,localStatus);
+ if(Reflect.has(ctx,'reflect')&&ctx.reflect)registerScrumUi(ctx,remote,config.runtime,localStatus);
  registerCliCompatibility(ctx,{...config.lifecycle,remote,runtime:config.runtime});
  if(ctx.fs&&ctx.sessionPersistence){registerContext(ctx,remote,{migrationHomeDir:config.configurationMigration?.homeDir});registerHardTackle(ctx,remote);}
  if(adapter)for(const method of ['snapshot','readState','writeState'])if(typeof adapter[method]!=='function')throw Error('Scrum adapter: '+method+' が必要です');

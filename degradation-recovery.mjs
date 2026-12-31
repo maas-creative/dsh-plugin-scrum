@@ -25,7 +25,7 @@ export async function restoreCompactionCheckpoint(ctx,agent,{reason='compacted',
  try{
   if(!enabled(agent)||isStopped(agent)||pendingQuestion(agent)||agent.status==='disposed'){appendScrumEvent(agent.session,'scrum/compaction-recovery',{id,epoch:checkpoint.epoch,reason,status:'skipped',at:now});await ctx.sessions.flush(agent.session);return {restored:false,reason:'not-authorized-to-continue'}}
   if(agentRole(agent)!==checkpoint.role)bindAgentRole(agent,checkpoint.role,checkpoint.policy);
-  if(checkpoint.toolNames&&agent.ctx?.tools?.restrict){const tools=ctx.get?.('tools')||ctx.tools,globalNames=new Set(tools.schemas().map(tool=>tool.name));agent.ctx.tools.restrict({allow:checkpoint.toolNames.filter(name=>globalNames.has(name))})}
+  if(checkpoint.toolNames&&agent.ctx?.tools?.restrict){const tools=ctx.get?.('tools')||ctx.tools,globalNames=new Set(tools.getAll().map(tool=>tool.name));agent.ctx.tools.restrict({allow:checkpoint.toolNames.filter(name=>globalNames.has(name))})}
   const next={...state,noOutputCount:0,lastRecoveryAt:now,checkpointEpoch:checkpoint.epoch,recoveryGeneration:generation};appendScrumEvent(agent.session,'scrum/degradation-state',next);appendScrumEvent(agent.session,'scrum/compaction-recovery',{id,epoch:checkpoint.epoch,reason,status:'completed',at:now});await ctx.sessions.flush(agent.session);return {restored:true,reason};
  }catch(error){appendScrumEvent(agent.session,'scrum/degradation-state',{...state,lastRecoveryAt:now});appendScrumEvent(agent.session,'scrum/compaction-recovery',{id,epoch:checkpoint.epoch,reason,status:'uncertain',error:error.message,at:now});await ctx.sessions.flush(agent.session);return {restored:false,reason:'uncertain',error:error.message}}
 }
@@ -46,7 +46,7 @@ export function registerDegradationRecovery(ctx,{runtime,now=Date.now,readConfig
  };ctx.on('session/event',observe);
  ctx.on('agent/created',({agent})=>enqueue(agent,()=>{const state=readDegradationState(agent);return state.lastCompactedAt!==undefined&&now()-state.lastCompactedAt<RECENT_COMPACTION_MS?restoreCompactionCheckpoint(ctx,agent,{reason:'resume',now:now(),isStopped,pendingQuestion,enabled}):undefined}));
  ctx.effect?.(()=>()=>{closed=true;return Promise.allSettled([...work.values()])});
- const engine=ctx.get?.('compaction')||ctx.compaction;if(engine?.recoverPostCompaction)registerPreemptiveDegradation(ctx,engine,{now,readConfiguration});
+ const engine=ctx.get?ctx.get('compaction'):ctx.compaction;if(engine?.recoverPostCompaction)registerPreemptiveDegradation(ctx,engine,{now,readConfiguration});
  const babysitter=registerUnstableBabysitter(ctx,{runtime,now,isStopped,pendingQuestion,readConfiguration});
  const registration={isStopped,pendingQuestion,babysitter,observe:(agent,event)=>observe(agent.session,event),drain:()=>Promise.allSettled([...work.values()])};registrations.set(ctx,registration);return registration;
 }

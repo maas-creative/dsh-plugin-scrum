@@ -1,5 +1,5 @@
 import {scrumEventType} from "../scrum-events.mjs";
-import test from 'node:test';import assert from 'node:assert/strict';import {Session} from '@deepseek-ai/dsh-session';import {registerUnstableBabysitter,thinkingOnly,thinkingSummary} from "../unstable-babysitter.mjs";
+import test from 'node:test';import assert from 'node:assert/strict';import {Session} from './session-fixture.mjs';import {registerUnstableBabysitter,thinkingOnly,thinkingSummary} from "../unstable-babysitter.mjs";
 const now=1000000;
 function fixture(){const parent={session:Session.create('parent'),status:'idle',inbox:{nextStep:[],nextTurn:[]}},child={session:Session.create('worker'),status:'running'},events=[],ctx={agents:{get:id=>id==='parent'?parent:child},sessions:{flush:async()=>{}},on:(name,fn)=>events.push([name,fn]),effect(){},logger:{warn(){}}},task={id:'assignment',runId:'worker',parentSession:'parent',status:'running',created:now-130000},settings=new Map([['pi-send:assignment',{lastEventAt:now-130000}]]),runtime={list:()=>[task],s:{setting:(key,fallback)=>settings.get(key)||fallback},pi:{readMessages:async()=>[{role:'assistant',content:[{type:'reasoning',text:'r'.repeat(700)}]}]}};return {parent,child,ctx,task,runtime}}
 test('thinking-only stalled worker produces one bounded parent reminder with persistent cooldown',async()=>{

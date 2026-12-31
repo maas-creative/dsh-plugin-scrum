@@ -43,7 +43,7 @@ export function registerLocalGpuToolCatalog(ctx,{providers,isLocal=provider=>Obj
   const tight=Number.isFinite(window)&&window>0&&window<=8192;
   const selected=localToolNames(agentRole(agent,'main'),[...extra,...(selectedTools.get(agent)||[])],{tight});
   // Scope-native masks intersect with existing permissions and preserve scoped tools.
-  const allow=ctx.tools.schemas().map(tool=>tool.name).filter(name=>name!=='run_code'&&selected.has(name));
+  const allow=ctx.tools.getAll().map(tool=>tool.name).filter(name=>name!=='run_code'&&selected.has(name));
   active.set(agent,agent.ctx.tools.restrict({allow}));
  };
  ctx.on('agent/status',({agent,status})=>refresh(agent,status,agent.model?.current?.()));

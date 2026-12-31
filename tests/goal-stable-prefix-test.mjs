@@ -6,7 +6,7 @@ test('goal usage changes preserve the serialized runtime snapshot and accepted r
  const session={id:'prefix',header:{cwd:process.cwd()}}, agent={session};
  const hooks=new Map();
  const ctx={on:(name,fn)=>hooks.set(name,fn),commands:{list:()=>[],register(){}},
-  tools:{schemas:()=>[{name:'scrum_status'}]},systemPrompt:{context(){},section(){}}};
+  tools:{getAll:()=>[{name:'scrum_status'}]},systemPrompt:{context(){},section(){}}};
  let state={goal:'Verify GPU use',startedAt:123,tokensUsed:100,timeUsedSeconds:1,usageAvailability:'complete'};
  let unavailable=false;
  registerContext(ctx,async()=>{if(unavailable)throw Error('Transient ledger error');return state;});

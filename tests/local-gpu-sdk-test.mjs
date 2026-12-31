@@ -198,7 +198,7 @@ try{
 
  if(standardCompact){
   const names=seen[0].tools.map(tool=>tool.function.name);
-  assert.equal(names.length,44);
+  assert.equal(names.length,45);
   for(const name of ['read','edit','bash','subagent','list_agents'])assert.ok(names.includes(name),name);
   assert.ok(!names.includes('lsp_diagnostics'));
  }

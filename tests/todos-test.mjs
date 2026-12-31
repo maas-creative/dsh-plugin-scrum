@@ -30,7 +30,7 @@ test('scoped Todo registration preserves denied roles and uses supported native 
  const hooks=new Map(),tools=new Map();let state=initialTodos();
  const agent={ctx:{tools:{register:definition=>{assertSupportedJsonSchema(definition.parameters);tools.set(definition.name,definition)}}},session:{append:(type,data,options)=>{if(data.scrum)assert.equal(type,'todo/write');state=reduceTodos(state,{type,data})}}};
  const denied={ctx:{tools:{register:()=>assert.fail('Denied role gained Todo access')}},session:{header:{id:'denied'},append:()=>{},snapshotEvents:()=>[]}};
- const ctx={sessionProjections:{register:()=>{},snapshot:()=>({values:{scrumTodos:state}})},tools:{schemas:target=>target===agent?[{name:'todo_write'}]:[]},agents:{list:()=>[agent,denied]},on:(name,fn)=>hooks.set(name,fn),systemPrompt:{context:()=>{}}};
+ const ctx={sessionProjections:{register:()=>{},snapshot:()=>({values:{scrumTodos:state}})},tools:{getAll:target=>target===agent?[{name:'todo_write'}]:[]},agents:{list:()=>[agent,denied]},on:(name,fn)=>hooks.set(name,fn),systemPrompt:{context:()=>{}}};
  registerTodos(ctx);assert.equal(tools.size,2);
  await tools.get('todo_write').execute({todos:[{content:'inspect receipt',status:'pending'}]},{agent});assert.equal(state.todos[0].priority,'medium');
  await assert.rejects(tools.get('todo_write').execute({todos:[]},{agent:denied}),/owner mismatch/);

@@ -12,10 +12,10 @@ export function registerRoleContext(ctx,{coordinator=false}={}){
   const prior=await next(),agent=input.agent||input.scope;if(!agent?.session)return prior;
   const cwd=agent.session.header.cwd||process.cwd(),config=loadScrumConfiguration({cwd}).config,boundRole=agentRole(agent)||'executor',role=coordinator&&!agent.session.header.parentSession&&boundRole==='executor'?'sisyphus':boundRole;
   const availableAgents=Object.entries(roles).filter(([name])=>(role==='sisyphus'?defaultWorkerRoles.includes(name):true)&&configurationAllows(config,'agents',name)&&config.agents?.[name]?.disable!==true).map(([name,definition])=>({name,description:definition.instruction,metadata:{category:'utility',cost:'FREE',triggers:[]}}));
-  const tools=ctx.tools.schemas(agent).map(t=>t.name),skills=ctx.skills?await ctx.skills.list({cwd,scope:agent}):[];
+  const tools=ctx.tools.getAll(agent).map(t=>t.name),skills=ctx.skills?await ctx.skills.list({cwd,scope:agent}):[];
   const categories=Object.entries(config.categories||{}).map(([name,definition])=>({name,description:definition.description||name}));
   const text=roleInstruction(role,cwd,{agents:availableAgents,tools,skills:skills.filter(s=>configurationAllows(config,'skills',s.name)).map(s=>({name:s.name,description:s.description,location:s.source?.startsWith('project')?'project':'plugin'})),categories});
-  return {...prior,sections:[...(prior.sections||[]).filter(section=>section.name!=='scrum:dynamic-role'),{name:'scrum:dynamic-role',text,interpolate:false}]};
+  return {...prior,sections:[...(prior.sections||[]).filter(section=>section.name!=='scrum:dynamic-role'),{name:'scrum:dynamic-role',order:140,text,interpolate:false}]};
  });
  ctx.on('tools/pre-execute',async(exec,next)=>{
   const prior=await next();if(!['allow','ask'].includes(prior.kind))return prior;

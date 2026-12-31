@@ -1,5 +1,5 @@
 import {scrumEventType} from "../scrum-events.mjs";
-import test from 'node:test';import assert from 'node:assert/strict';import {Session} from '@deepseek-ai/dsh-session';import {registerOperationTools} from "../operation-tools.mjs";import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import test from 'node:test';import assert from 'node:assert/strict';import {Session} from './session-fixture.mjs';import {registerOperationTools} from "../operation-tools.mjs";import {mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));const alive=pid=>{try{process.kill(pid,0);return true}catch(error){if(error.code==='ESRCH')return false;throw error}};
 test('registered native monitor tools deliver durable notices and parent deletion cleans only owned command and PTY',async()=>{
  const home=mkdtempSync(join(tmpdir(),'registered-monitor-')),previous=process.env.DSH_HOME;process.env.DSH_HOME=home;const tools=new Map(),listeners=new Map(),effects=[],present=new Set(['owned','peer']),agents=new Map();

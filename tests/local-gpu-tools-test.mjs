@@ -16,7 +16,7 @@ test('local masks are role-specific and expansion leaves prior permissions intac
   }
  }}};
  const ctx={
-  tools:{schemas:()=>names.map(name=>({name}))},
+  tools:{getAll:()=>names.map(name=>({name}))},
   agents:{get:()=>agent},
   commands:{register:value=>{command=value;}},
   on:(event,fn)=>hooks.set(event,fn),
@@ -76,7 +76,7 @@ test('tool catalog applies the tight profile from the contextWindow callback and
  }}});
  const small=makeAgent('small'),large=makeAgent('large');
  const ctx={
-  tools:{schemas:()=>names.map(name=>({name}))},
+  tools:{getAll:()=>names.map(name=>({name}))},
   agents:{get:id=>[small,large].find(agent=>agent.session.id===id)},
   commands:{register:value=>{command=value;}},
   on:(event,fn)=>{if(event==='agent/status')hooks.set(event,fn);},

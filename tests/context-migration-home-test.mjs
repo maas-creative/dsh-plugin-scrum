@@ -13,7 +13,7 @@ test('startup migration uses explicit fixture home without changing process HOME
   const original='{"disabled_providers":["isolated-startup-fixture"]}';
   await writeFile(join(home,'.config','opencode','oh-my-openagent.json'),original);
   process.env.DSH_WORK_CWD=cwd;process.env.SCRUM_CONFIG_CACHE_DIR=join(dir,'config-cache');
-  const commands=[],warnings=[],ctx={effect(){},on(){},tools:{schemas:()=>[]},systemPrompt:{context(){},section(){}},logger:{warn:message=>warnings.push(message)},commands:{list:()=>commands,register:command=>{commands.push(command)}}};
+  const commands=[],warnings=[],ctx={effect(){},on(){},tools:{getAll:()=>[]},systemPrompt:{context(){},section(){}},logger:{warn:message=>warnings.push(message)},commands:{list:()=>commands,register:command=>{commands.push(command)}}};
   registerContext(ctx,null,{migrationHomeDir:home});
   assert.equal(process.env.HOME,originalHome);
   assert(!warnings.some(message=>message.startsWith('Scrum configuration migration:')),warnings.join('\n'));

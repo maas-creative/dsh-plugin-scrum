@@ -12,9 +12,9 @@ export function configureWorkerPolicy(ctx,config,agent){
   await writeFile('/output/report.md',content,{mode:0o600});return '/output/report.md';
  }}));
  const forbidden=new Set(['subagent','subagent_fork','create_goal','update_goal','workpool','session_list','session_read','session_search','memory_read','memory_search']);
- const names=ctx.tools.schemas().map(tool=>tool.name);
+ const names=ctx.tools.getAll().map(tool=>tool.name);
  scoped.tools.restrict({allow:[...new Set(config.allow)].filter(name=>names.includes(name)&&!forbidden.has(name))});
  scoped.systemPrompt.section({name:'scrum:assigned-role',order:90,interpolate:false,text:config.instruction});
- return {sessionId:agent.session.id,readOnly:config.readOnly===true,tools:ctx.tools.schemas(agent).map(tool=>tool.name)};
+ return {sessionId:agent.session.id,readOnly:config.readOnly===true,tools:ctx.tools.getAll(agent).map(tool=>tool.name)};
 }
 export function apply(ctx,config){ctx.on('agent/created',async({agent})=>{await writeFile('/output/worker-policy.json',JSON.stringify(configureWorkerPolicy(ctx,config,agent)),{mode:0o600})})}

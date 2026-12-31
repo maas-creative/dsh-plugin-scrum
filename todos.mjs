@@ -31,7 +31,7 @@ export function registerTodos(ctx,options={}){
  ctx.sessionProjections.register({key:'scrumTodos',stateSchema,init:initialTodos,apply:reduceTodos,wire:{viewSchema:stateSchema,view:state=>state},stateVersion:1});
  const installed=new WeakSet();
  const install=agent=>{
-  if(installed.has(agent)||!ctx.tools.schemas(agent).some(t=>t.name==='todo_write'))return;
+  if(installed.has(agent)||!ctx.tools.getAll(agent).some(t=>t.name==='todo_write'))return;
   installed.add(agent);
   for(const name of ['todo_write','todowrite'])agent.ctx.tools.register(defineTool({name,description:TODOWRITE_DESCRIPTION+(name==='todo_write'?'\nNative compatibility: omitted priority defaults to medium.':''),parameters:{todos:{type:'array',required:true,items:{type:'object',additionalProperties:false,properties:{id:{type:'string'},content:{type:'string',required:true},status:{type:'string',required:true,enum:statuses},priority:{type:'string',...(name==='todowrite'?{required:true}:{}),enum:priorities}}}}},output:{schema:{type:'string'},render:(_,value)=>[{type:'text',text:value}]},execute:async(args,exec)=>{
    if(exec.agent!==agent)throw Error('Todo owner mismatch');const previous=todoState(ctx,agent),selected=selectTodoWrite(previous,normalizeTodos(args.todos,{requirePriority:name==='todowrite'}));

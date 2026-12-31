@@ -2,7 +2,7 @@ import {modelPressurePolicy} from './compaction-hooks.mjs';
 
 // Use a call-local receiver so simultaneous cloud calls retain native settings.
 export function registerAutomaticCompaction(ctx,isLocal) {
- const engine=ctx.compaction;
+ const engine=ctx.get?ctx.get('compaction'):ctx.compaction;
  if(!engine?.ctx||typeof engine.compactPressure!=='function'||!engine.config)return;
  const pressure=engine.compactPressure,compact=engine.compactIfNeeded;
  const receiver=async(route,signal)=>{

@@ -1,5 +1,5 @@
 import {scrumEventType} from "../scrum-events.mjs";
-import test from 'node:test';import assert from 'node:assert/strict';import {Session} from '@deepseek-ai/dsh-session';import {ProcessNotices} from "../process-notices.mjs";import {writeFileSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
+import test from 'node:test';import assert from 'node:assert/strict';import {Session} from './session-fixture.mjs';import {ProcessNotices} from "../process-notices.mjs";import {writeFileSync,readFileSync,mkdtempSync,rmSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';
 test('native SDK session receipt replays after crash between conversation flush and acknowledgement',async()=>{
  const dir=mkdtempSync(join(tmpdir(),'notice-native-')),file=join(dir,'session.json');let flushes=0;
  const ctx={sessions:{flush:async session=>{writeFileSync(file,JSON.stringify(session.snapshotEvents()),{mode:0o600});if(++flushes===2)throw Error('injected host crash after durable message')}}};

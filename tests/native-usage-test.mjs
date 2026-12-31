@@ -17,23 +17,23 @@ test('worker timing is tied to the committed call and missing cache counts remai
 });
 
 test('context measurement uses persisted session after worker release',async()=>{
- const {Session}=await import('@deepseek-ai/dsh-session');const session=Session.create('worker'),events=session.snapshotEvents(),settings={'runModel:worker':{provider:'local-glm',model:'glm53-fast'}};let measured=false;
+ const {Session}=await import('./session-fixture.mjs');const session=Session.create('worker'),events=session.snapshotEvents(),settings={'runModel:worker':{provider:'local-glm',model:'glm53-fast'}};let measured=false;
  const store={get:()=>({id:'worker'}),setting:(key,fallback)=>settings[key]??fallback,set:(key,value)=>settings[key]=value};
  const ctx={on:()=>{},sessions:{messageProjections:[]},sessionPersistence:{open:async()=>({read:async()=>({events,header:session.header}),close:async()=>{}})},agents:{},tools:{},llm:{resolveModelInfo:async()=>({context:{contextWindow:262144}})},get:name=>name==='tokenMeter'?{measure:s=>{measured=typeof s.snapshotEvents==='function';return {totalTokens:123,baseline:{kind:'usage'}}}}:null};
  const stats=await nativeExecution(ctx,store).pi.readUsage('worker');assert.equal(measured,true);assert.deepEqual(stats.contextUsage,{tokens:123,basis:'usage'});assert.equal(stats.contextWindow,262144);
 });
 
 test('released fork restores persisted header and inherited boundary before measuring context',async()=>{
- const {Session}=await import('@deepseek-ai/dsh-session');
+ const {Session}=await import('./session-fixture.mjs');
  const header={version:4,id:'worker',createdAt:Date.now(),isSeeded:true,cwd:'/tmp'};
- const parent=Session.create('parent',[]),original=Session.create('worker',parent.snapshotEvents(),header,1),events=original.snapshotEvents(),settings={'runModel:worker':{provider:'local-glm',model:'glm53-fast'}};let seen;
+ const parent=Session.create('parent',[]);parent.append('session/end-seed',{});const original=Session.create('worker',parent.snapshotEvents(),header,1),events=original.snapshotEvents(),settings={'runModel:worker':{provider:'local-glm',model:'glm53-fast'}};let seen;
  const store={get:()=>({id:'worker'}),setting:(key,fallback)=>settings[key]??fallback,set:(key,value)=>settings[key]=value};
  const ctx={on:()=>{},sessions:{messageProjections:[]},sessionPersistence:{open:async()=>({header:original.header,inheritedEventCount:1,read:async()=>({events}),close:async()=>{}})},agents:{},tools:{},llm:{resolveModelInfo:async()=>({context:{contextWindow:262144}})},get:name=>name==='tokenMeter'?{measure:s=>{seen=s;return {totalTokens:123,baseline:{kind:'usage'}}}}:null};
  const stats=await nativeExecution(ctx,store).pi.readUsage('worker');assert.equal(seen?.header.isSeeded,true);assert.equal(seen?.header.cwd,'/tmp');assert.equal(seen?.inheritedEventCount,1);assert.deepEqual(stats.contextUsage,{tokens:123,basis:'usage'});
 });
 
 test('released fork displays both inherited and own messages',async()=>{
- const {Session}=await import('@deepseek-ai/dsh-session');const {createUserMessage}=await import('@deepseek-ai/dsh-llm');
+ const {Session}=await import('./session-fixture.mjs');const {createUserMessage}=await import('@deepseek-ai/dsh-llm');
  const parent=Session.create('parent',[]);parent.append('user/message',createUserMessage({content:[{type:'text',text:'inherited instruction'}],source:{kind:'user'}}),{surfaceOp:'append'});
  const seed=parent.snapshotEvents(),header={version:4,id:'worker',createdAt:Date.now(),isSeeded:true,cwd:'/tmp'};
  const original=Session.create('worker',seed,header,seed.length);original.append('user/message',createUserMessage({content:[{type:'text',text:'own instruction'}],source:{kind:'user'}}),{surfaceOp:'append'});
@@ -62,7 +62,7 @@ test('last call reflects a failed attempt or summarization rather than an older 
 
 test('usage is read from real persisted DSH attempt and message events',async()=>{
  const {mkdtemp,rm}=await import('node:fs/promises'),{join}=await import('node:path'),{tmpdir}=await import('node:os');
- const {Context}=await import('@deepseek-ai/cordis'),{Session}=await import('@deepseek-ai/dsh-session'),{createAssistantMessage}=await import('@deepseek-ai/dsh-llm');
+ const {Context}=await import('@deepseek-ai/cordis'),{Session}=await import('./session-fixture.mjs'),{createAssistantMessage}=await import('@deepseek-ai/dsh-llm');
  const persistence=await import('@deepseek-ai/dsh-session-persistence-jsonl'),dir=await mkdtemp(join(tmpdir(),'scrum-usage-persistence-')),host=new Context();
  try{
   await host.plugin(persistence.apply?persistence:persistence.default,{root:dir,compression:'none'});

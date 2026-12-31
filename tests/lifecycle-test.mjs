@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {mkdtempSync,mkdirSync,writeFileSync,rmSync,existsSync} from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {execFileSync} from 'node:child_process';
-import {Context} from '@deepseek-ai/cordis';import {CommandRuntime} from '@deepseek-ai/dsh-commands';import {AgentRegistry} from '@deepseek-ai/dsh-agent';import {Session} from '@deepseek-ai/dsh-session';
+import {Context} from '@deepseek-ai/cordis';import {CommandRuntime} from '@deepseek-ai/dsh-commands';import {AgentRegistry} from '@deepseek-ai/dsh-agent';import {Session} from './session-fixture.mjs';
 import {Onboarding,InitDeepAdvisor,computeCoverageRatio} from "../onboarding.mjs";import {recordDailyActive,telemetryDisabled} from "../daily-active.mjs";import {registerLifecycle,startupDiagnostics} from "../lifecycle.mjs";
 const fixture=()=>mkdtempSync(join(tmpdir(),'scrum-lifecycle-'));const git=(root,...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 function repo(root){git(root,'init');git(root,'config','user.email','fixture@example.invalid');git(root,'config','user.name','Fixture');mkdirSync(join(root,'src'));for(let i=0;i<8;i++)writeFileSync(join(root,'src',i+'.js'),'export const n='+i+';\n');git(root,'add','.');git(root,'commit','-m','initial')}

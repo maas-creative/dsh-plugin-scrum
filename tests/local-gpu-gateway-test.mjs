@@ -11,7 +11,7 @@ test('every in-flight request rejected for cache extensions retries once on a st
  const server=createServer(async(req,res)=>{
   let raw='';
   for await(const chunk of req)raw+=chunk;
-  const body=JSON.parse(raw),task=body.messages.at(-1).content;
+  const body=JSON.parse(raw),task=body.messages.at(-1).content[0].text;
   attempts.push({task,body,headers:req.headers});
   if('cache_prompt' in body){
    pending.push(res);
@@ -60,7 +60,7 @@ test('native Scrum local gateway gates HTTP streams and preserves each response'
  const server=createServer(async(req,res)=>{
   let raw='';
   for await(const data of req)raw+=data;
-  const payload=JSON.parse(raw), task=payload.messages.at(-1).content;
+  const payload=JSON.parse(raw), task=payload.messages.at(-1).content[0].text;
   seen.push({payload,headers:req.headers,task});
   if(task==='strict'&&payload.cache_prompt!==undefined){res.writeHead(400);res.end('unsupported field cache_prompt');return;}
   if(task==='json'){res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:'json',model:payload.model,choices:[{index:0,message:{role:'assistant',content:'plain completion'},finish_reason:'stop'}]}));return;}

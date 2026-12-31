@@ -9,7 +9,7 @@ export async function installGrepCompatibility(){
   const replace=(old,value)=>{if(body.split(old).length!==2)throw Error('Unsupported DSH grep anchor: '+old.slice(0,60));body=body.replace(old,value);};
   replace('parameters: {','parameters: {\n\t\t\toutput_mode: {type:"string",enum:["content","files_with_matches","count"],description:"Output mode; defaults to files_with_matches."},\n\t\t\thead_limit: {type:"integer",description:"First N entries; omitted or 0 means unlimited."},');
   replace('render: (_args, value) => [{','render: (args, value) => [{');
-  replace('text: formatRetainedGrep(retainGrepMatches(value.matches, caps.maxMatches, caps.maxLineBytes))','text: formatScrumGrep(args, value.matches)');
+  replace('formatRetainedGrep(retainGrepMatches(value.matches, caps.maxMatches, caps.maxLineBytes))','formatScrumGrep(args, value.matches)');
   replace('async execute(args, exec) {','async execute(args, exec) {\n\t\t\tvalidateScrumGrep(args);');
   replace('presentationMeta: (_args, value) => grepSearchMeta(retainGrepMatches(value.matches, caps.maxMatches, caps.maxLineBytes), caps.maxMetaBytes)','presentationMeta: (args, value) => ({scrumGrep:{outputMode:args.output_mode||"files_with_matches",headLimit:args.head_limit||0,matchingLines:value.matches.length}})');
   const hook=body.indexOf('\tctx.on("tools/post-execute"');if(hook<0||!body.trimEnd().endsWith('\t});\n}'))throw Error('Unsupported DSH grep spill hook');body=body.slice(0,hook)+'}\n';
